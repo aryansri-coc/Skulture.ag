@@ -31,7 +31,7 @@ import { env } from './config/env';
 
 const app = express();
 
-app.set('trust proxy', 1);
+app.set('trust proxy', true);
 
 // 1. Global Middlewares
 app.use(helmet({
