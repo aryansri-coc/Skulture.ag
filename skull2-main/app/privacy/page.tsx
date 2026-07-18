@@ -78,7 +78,17 @@ export default function PrivacyPage() {
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-primary-text mb-3">7. Policy Changes</h2>
+              <h2 className="text-xl font-bold text-primary-text mb-3">7. Google API Services User Data Policy Compliance</h2>
+              <p className="mb-3">
+                Our application's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google API Services User Data Policy</a>, including the **Limited Use requirements**.
+              </p>
+              <p>
+                We do not use information received from Google APIs to serve you advertisements, nor do we transfer this information to any third parties for advertising or tracking purposes.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold text-primary-text mb-3">8. Policy Changes</h2>
               <p>
                 We may update this Privacy Policy from time to time. We will notify you of any changes by updating the "Last updated" date at the bottom of this page.
               </p>

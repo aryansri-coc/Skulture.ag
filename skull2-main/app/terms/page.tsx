@@ -74,7 +74,14 @@ export default function TermsPage() {
             </div>
 
             <div>
-              <h2 className="text-xl font-bold text-primary-text mb-3">7. Governing Law</h2>
+              <h2 className="text-xl font-bold text-primary-text mb-3">7. Third-Party Accounts & OAuth Services</h2>
+              <p>
+                The Platform allows you to register and log in using third-party services, including Google OAuth. By using these features, you authorize us to access and store basic profile details (such as your name, email, and profile picture) in accordance with our Privacy Policy. You are solely responsible for maintaining the security of your Google account credentials and access.
+              </p>
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold text-primary-text mb-3">8. Governing Law</h2>
               <p>
                 These Terms & Conditions shall be governed by and construed in accordance with the laws of the jurisdiction in which the Platform operators reside, without regard to conflict of law principles.
               </p>
