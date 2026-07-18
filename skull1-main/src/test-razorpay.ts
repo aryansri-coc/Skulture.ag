@@ -21,7 +21,7 @@ async function testRazorpay() {
     logger.info('Testing Signature Verification...');
     const dummyOrderId = 'order_9A43CD12345';
     const dummyPaymentId = 'pay_9A4567890';
-    const secret = process.env.RAZORPAY_KEY_SECRET || 'gWpd1VjOq91dzjIFwbDuEfHA';
+    const secret = process.env.RAZORPAY_KEY_SECRET || 'dummy_secret';
     
     // Generate valid test signature using HMAC-SHA256
     const crypto = require('crypto');
