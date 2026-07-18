@@ -4,7 +4,9 @@ import axios, {
   InternalAxiosRequestConfig,
 } from 'axios'
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
+const API_BASE_URL = typeof window !== 'undefined'
+  ? '/api'
+  : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api')
 
 // Create Axios instance
 const api: AxiosInstance = axios.create({
@@ -14,12 +16,23 @@ const api: AxiosInstance = axios.create({
   },
 })
 
-// Request interceptor - Add authorization token and dynamic baseURL for local/mobile network testing
+// Request interceptor - Add authorization token and prevent leading slash from overriding baseURL
 api.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // 1. Ensure baseURL is set correctly (relative on client, env-based on server)
     if (typeof window !== 'undefined') {
       config.baseURL = '/api'
-      
+    } else {
+      config.baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
+    }
+
+    // 2. Strip leading slash from endpoint paths to prevent Axios from resolving relative to root '/'
+    if (config.url && config.url.startsWith('/')) {
+      config.url = config.url.substring(1)
+    }
+
+    // 3. Inject Authorization Header on client-side
+    if (typeof window !== 'undefined') {
       const token = localStorage.getItem('authToken')
       if (token) {
         config.headers.Authorization = `Bearer ${token}`

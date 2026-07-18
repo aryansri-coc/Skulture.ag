@@ -94,7 +94,7 @@ export const RegisterForm = () => {
   }
 
   const handleGoogleLogin = () => {
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/auth/google`
+    window.location.href = '/api/auth/google'
   }
 
   return (

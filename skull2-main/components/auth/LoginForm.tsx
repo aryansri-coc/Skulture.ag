@@ -35,7 +35,7 @@ export const LoginForm = () => {
       sessionStorage.setItem('oauth_redirect', redirect)
     }
     // In production, direct to API OAuth endpoint
-    window.location.href = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/auth/google`
+    window.location.href = '/api/auth/google'
   }
 
   return (
