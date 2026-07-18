@@ -795,6 +795,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Support for Product</span>
+                  </button>
                 </div>
               </div>
             </div>
