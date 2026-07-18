@@ -188,9 +188,14 @@ export class OrderRepository {
     notes?: string
   ): Promise<Order> {
     return prisma.$transaction(async (tx) => {
+      const updateData: Prisma.OrderUpdateInput = { status };
+      if (status === OrderStatus.DELIVERED) {
+        updateData.paymentStatus = PaymentStatus.PAID;
+      }
+
       const order = await tx.order.update({
         where: { id },
-        data: { status },
+        data: updateData,
       });
 
       await tx.orderStatusHistory.create({
