@@ -327,7 +327,7 @@ export default function AdminOrders() {
           </div>
         ) : (
           <>
-            <div className="glass-card overflow-x-auto border border-border">
+            <div className="glass-card overflow-x-auto border border-border min-h-[450px]">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-border/60 bg-secondary/40 text-[10px] font-bold text-muted-text uppercase tracking-widest">
