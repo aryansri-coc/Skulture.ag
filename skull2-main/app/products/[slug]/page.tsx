@@ -795,34 +795,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Support for Product</span>
-                  </button>
-                </div>
-
-                {/* Product Highlights & Trust Badges */}
-                <div className="mt-8 border border-border/80 rounded-2xl p-5 bg-secondary/15 space-y-4">
-                  <h4 className="text-[10px] font-black text-secondary-text uppercase tracking-widest border-b border-border/60 pb-2">Why Buy From Skulture?</h4>
-                  <div className="space-y-4">
-                    <div className="border-l-2 border-primary pl-3.5">
-                      <h5 className="text-[11px] font-black text-primary-text uppercase tracking-wide">Premium Craftsmanship</h5>
-                      <p className="text-[10px] text-muted-text mt-0.5 leading-relaxed">
-                        Precision 3D printed with premium engineering resins and composite filaments for flawless details and structural strength.
-                      </p>
-                    </div>
-
-                    <div className="border-l-2 border-primary pl-3.5">
-                      <h5 className="text-[11px] font-black text-primary-text uppercase tracking-wide">Safe & Secure Checkout</h5>
-                      <p className="text-[10px] text-muted-text mt-0.5 leading-relaxed">
-                        All payments are processed securely via fully encrypted gateways and verified by Razorpay.
-                      </p>
-                    </div>
-
-                    <div className="border-l-2 border-primary pl-3.5">
-                      <h5 className="text-[11px] font-black text-primary-text uppercase tracking-wide">Nationwide Delivery</h5>
-                      <p className="text-[10px] text-muted-text mt-0.5 leading-relaxed">
-                        Fast and trackable shipping across all major locations in India with secure transit packaging.
-                      </p>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
