@@ -21,7 +21,7 @@ function ProductsContent() {
 
   // Price, Deals, and Colour filter states
   const [minPrice, setMinPrice] = useState(68)
-  const [maxPrice, setMaxPrice] = useState(85900)
+  const [maxPrice, setMaxPrice] = useState(10000)
   const [selectedDeal, setSelectedDeal] = useState('all')
   const [selectedColour, setSelectedColour] = useState<string | null>(null)
   const [minRating, setMinRating] = useState<number | null>(null)
@@ -119,6 +119,9 @@ function ProductsContent() {
     // Price filter
     list = list.filter((p: any) => {
       const price = p.price || 0;
+      if (maxPrice === 10000) {
+        return price >= minPrice;
+      }
       return price >= minPrice && price <= maxPrice;
     });
 
@@ -217,13 +220,13 @@ function ProductsContent() {
                 {/* Price Filter */}
                 <div className="space-y-3">
                   <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Price</label>
-                  <div className="text-xs font-semibold text-secondary-text">
-                    ₹{minPrice.toLocaleString()} – ₹{maxPrice.toLocaleString()}{maxPrice === 85900 ? '+' : ''}
+                   <div className="text-xs font-semibold text-secondary-text">
+                    ₹{minPrice.toLocaleString()} – ₹{maxPrice.toLocaleString()}{maxPrice === 10000 ? '+' : ''}
                   </div>
                   <input
                     type="range"
                     min="68"
-                    max="85900"
+                    max="10000"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(Number(e.target.value))}
                     className="w-full accent-primary bg-secondary h-1.5 rounded-lg cursor-pointer focus:outline-none"
@@ -234,7 +237,7 @@ function ProductsContent() {
                       { label: '₹350 - ₹500', min: 350, max: 500 },
                       { label: '₹500 - ₹800', min: 500, max: 800 },
                       { label: '₹800 - ₹1,100', min: 800, max: 1100 },
-                      { label: 'Over ₹1,100', min: 1100, max: 85900 }
+                      { label: 'Over ₹1,100', min: 1100, max: 10000 }
                     ].map((bracket) => (
                       <button
                         key={bracket.label}
