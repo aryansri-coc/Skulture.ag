@@ -8,6 +8,7 @@ export interface OrderResponseDTO {
   paymentStatus: string;
   paymentId: string | null;
   createdAt: Date;
+  updatedAt: Date;
   paymentMethod: string;
   address: {
     id: string;
@@ -84,6 +85,7 @@ export const formatOrderResponse = (order: OrderWithDetails): OrderResponseDTO =
     paymentStatus: order.paymentStatus,
     paymentId: order.paymentId,
     createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
     paymentMethod: order.paymentMethod,
     trackingId: order.trackingId,
     carrier: order.carrier,
