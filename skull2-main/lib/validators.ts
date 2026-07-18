@@ -36,7 +36,7 @@ export const AddressSchema = z.object({
   fullName: z.string().min(2, 'Full name is required'),
   email: z.string().email('Invalid email address'),
   phone: z.string().regex(/^\+91\d{10}$/, 'Phone number must be exactly 10 digits (excluding +91)'),
-  street: z.string().min(5, 'Street address is required'),
+  street: z.string().min(5, 'Street address is required').max(1000, 'Street address must be at most 1000 characters'),
   city: z.string().min(2, 'City is required'),
   state: z.string().min(2, 'State is required'),
   postalCode: z.string().min(5, 'Postal code is required'),

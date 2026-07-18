@@ -1260,6 +1260,7 @@ export default function AccountPage() {
                           type="text"
                           name="streetNo"
                           required
+                          maxLength={1000}
                           value={addressForm.streetNo}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1273,6 +1274,7 @@ export default function AccountPage() {
                           type="text"
                           name="locality"
                           required
+                          maxLength={500}
                           value={addressForm.locality}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1285,14 +1287,17 @@ export default function AccountPage() {
                         <input
                           type="text"
                           name="landmark"
+                          maxLength={500}
                           value={addressForm.landmark}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
                           placeholder="e.g. Near Hanuman Temple"
                         />
-                        <span className="text-[9px] text-amber-500 font-bold mt-1 block">
-                          ⚠️ Please provide a detailed address with complete house/flat details so your order does not get swapped or misplaced.
-                        </span>
+                        {(!addressForm.streetNo || addressForm.streetNo.length < 10) && (
+                          <span className="text-[9px] text-amber-500 font-bold mt-1 block">
+                            ⚠️ Please provide a detailed address with complete house/flat details so your order does not get swapped or misplaced.
+                          </span>
+                        )}
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

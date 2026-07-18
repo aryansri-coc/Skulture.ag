@@ -31,6 +31,8 @@ import { env } from './config/env';
 
 const app = express();
 
+app.set('trust proxy', 1);
+
 // 1. Global Middlewares
 app.use(helmet({
   contentSecurityPolicy: false // Disable CSP for local testing page resource loads

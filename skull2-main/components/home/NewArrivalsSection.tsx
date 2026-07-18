@@ -22,7 +22,7 @@ export function NewArrivalsSection() {
 
   const products: ExtendedProduct[] = serverProducts.length > 0
     ? sanitizeProducts(serverProducts).filter((p) => p.isActive && p.image && !p.image.includes('placeholder.jpg'))
-    : []
+    : mockProducts.slice(0, 10)
 
   if (products.length === 0) {
     return null

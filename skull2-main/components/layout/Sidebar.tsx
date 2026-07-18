@@ -12,7 +12,7 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
-  const { user, logout } = useAuth();
+  const { user, logout, isAdmin } = useAuth();
   const { data: categories = [] } = useCategories();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
@@ -157,6 +157,60 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                   )}
                 </div>
               </div>
+
+              {/* SECTION: Workspace (Only when user is logged in) */}
+              {user && (
+                <div className="py-4">
+                  <h3 className="px-6 pb-2 text-[11px] font-bold text-muted-text uppercase tracking-wider">
+                    Your Workspace
+                  </h3>
+                  <div className="flex flex-col">
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={onClose}
+                        className="px-6 py-2.5 hover:bg-secondary/60 text-primary hover:text-primary/80 transition-colors font-bold flex items-center gap-2"
+                      >
+                        <span>🛡️ Admin Panel</span>
+                      </Link>
+                    )}
+                    <Link
+                      href="/dashboard"
+                      onClick={onClose}
+                      className="px-6 py-2.5 hover:bg-secondary/60 text-secondary-text hover:text-primary transition-colors font-medium"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/orders"
+                      onClick={onClose}
+                      className="px-6 py-2.5 hover:bg-secondary/60 text-secondary-text hover:text-primary transition-colors font-medium"
+                    >
+                      My Orders
+                    </Link>
+                    <Link
+                      href="/custom-requests"
+                      onClick={onClose}
+                      className="px-6 py-2.5 hover:bg-secondary/60 text-secondary-text hover:text-primary transition-colors font-medium"
+                    >
+                      Custom Projects
+                    </Link>
+                    <Link
+                      href="/wishlist"
+                      onClick={onClose}
+                      className="px-6 py-2.5 hover:bg-secondary/60 text-secondary-text hover:text-primary transition-colors font-medium"
+                    >
+                      Wishlist
+                    </Link>
+                    <div className="px-6 py-2.5 text-secondary-text font-medium flex justify-between items-center select-none">
+                      <span>Loyalty Stamps</span>
+                      <span className="text-xs bg-yellow-500/20 text-yellow-600 dark:text-yellow-400 px-1.5 py-0.5 rounded font-black">
+                        {user.loyaltyStamps || 0}/8
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* SECTION: Programs & Features */}
               <div className="py-4">

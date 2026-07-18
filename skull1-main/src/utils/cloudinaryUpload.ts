@@ -1,15 +1,20 @@
 import { cloudinary } from '../config/cloudinary';
 import { UploadApiResponse } from 'cloudinary';
 import logger from './logger';
+import path from 'path';
 
 export const uploadToCloudinary = async (
   filePath: string,
   folder: string
 ): Promise<UploadApiResponse> => {
   try {
+    const ext = path.extname(filePath).toLowerCase();
+    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.jfif'];
+    const resource_type = imageExtensions.includes(ext) ? 'auto' : 'raw';
+
     const response = await cloudinary.uploader.upload(filePath, {
       folder: `skulture/${folder}`,
-      resource_type: 'auto',
+      resource_type,
     });
     return response;
   } catch (error) {

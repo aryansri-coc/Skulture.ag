@@ -5,6 +5,7 @@ const customerRoutes = [
   '/dashboard',
   '/orders',
   '/custom-requests',
+  '/custom-request',
   '/account',
   '/cart',
   '/checkout',

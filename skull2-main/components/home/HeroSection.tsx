@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Star } from 'lucide-react'
@@ -11,7 +11,8 @@ import { sanitizeProducts, mockProducts } from '@/lib/mockProducts'
 export const HeroSection = () => {
   const router = useRouter()
   const [stats, setStats] = useState({ rating: 4.9, reviewsCount: 100 })
-  const [products, setProducts] = useState<any[]>([])
+  const [products, setProducts] = useState<any[]>(mockProducts)
+  const isDraggingRef = useRef(false)
 
   const shuffleArray = (array: any[]) => {
     const arr = [...array]
@@ -40,7 +41,7 @@ export const HeroSection = () => {
     // Fetch active products
     api.get('/products')
       .then(res => {
-        if (res.data?.success && res.data?.data) {
+        if (res.data?.success && res.data?.data && res.data.data.length > 0) {
           const sanitized = sanitizeProducts(res.data.data)
           // Filter for products that have a valid image and are active
           const withImages = sanitized.filter(p => 
@@ -53,9 +54,14 @@ export const HeroSection = () => {
           } else {
             setProducts(shuffleArray(sanitized))
           }
+        } else {
+          setProducts(shuffleArray(mockProducts))
         }
       })
-      .catch(err => console.error('Error fetching hero products:', err))
+      .catch(err => {
+        console.error('Error fetching hero products, falling back to mock products:', err)
+        setProducts(shuffleArray(mockProducts))
+      })
   }, [])
 
   const getCadName = (name: string) => {
@@ -69,13 +75,13 @@ export const HeroSection = () => {
     description: 'Add products in your admin dashboard to feature them here.',
     price: 0,
     stock: 0,
-    image: '/placeholder.jpg',
-    images: ['/placeholder.jpg'],
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+    images: ['https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80'],
     category: 'General',
     specifications: {
       'Material': 'PLA/Resin',
-      'Scale': 'N/A',
-      'Dimensions': 'N/A'
+      'Scale': '1:10 SCALE',
+      'Dimensions': '150x150x220 mm'
     },
     featured: false,
     rating: 0,
@@ -280,7 +286,9 @@ export const HeroSection = () => {
                   dragElastic={0.7}
                   dragTransition={{ bounceStiffness: 450, bounceDamping: 15 }}
                   whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
-                  onTap={() => router.push(`/products/${product1.slug}`)}
+                  onDragStart={() => { isDraggingRef.current = true }}
+                  onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false }, 100) }}
+                  onTap={() => { if (!isDraggingRef.current) router.push(`/products/${product1.slug}`) }}
                   className="w-60 h-60 sm:w-72 sm:h-72 rounded-none overflow-hidden border-2 border-border premium-shadow-lg accent-glow flex items-center justify-center bg-card cursor-pointer select-none"
                 >
                   <img
@@ -314,7 +322,9 @@ export const HeroSection = () => {
                   dragElastic={0.7}
                   dragTransition={{ bounceStiffness: 450, bounceDamping: 15 }}
                   whileDrag={{ scale: 1.08, cursor: 'grabbing' }}
-                  onTap={() => router.push(`/products/${product2.slug}`)}
+                  onDragStart={() => { isDraggingRef.current = true }}
+                  onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false }, 100) }}
+                  onTap={() => { if (!isDraggingRef.current) router.push(`/products/${product2.slug}`) }}
                   className="w-24 h-24 sm:w-28 sm:h-28 rounded-none overflow-hidden border border-border bg-card premium-shadow cursor-pointer select-none"
                 >
                   <img
@@ -343,7 +353,9 @@ export const HeroSection = () => {
                   dragElastic={0.7}
                   dragTransition={{ bounceStiffness: 450, bounceDamping: 15 }}
                   whileDrag={{ scale: 1.08, cursor: 'grabbing' }}
-                  onTap={() => router.push(`/products/${product3.slug}`)}
+                  onDragStart={() => { isDraggingRef.current = true }}
+                  onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false }, 100) }}
+                  onTap={() => { if (!isDraggingRef.current) router.push(`/products/${product3.slug}`) }}
                   className="w-28 h-28 sm:w-32 sm:h-32 rounded-none overflow-hidden border border-border bg-card premium-shadow cursor-pointer select-none"
                 >
                   <img
@@ -372,7 +384,9 @@ export const HeroSection = () => {
                   dragElastic={0.7}
                   dragTransition={{ bounceStiffness: 450, bounceDamping: 15 }}
                   whileDrag={{ scale: 1.08, cursor: 'grabbing' }}
-                  onTap={() => router.push(`/products/${product4.slug}`)}
+                  onDragStart={() => { isDraggingRef.current = true }}
+                  onDragEnd={() => { setTimeout(() => { isDraggingRef.current = false }, 100) }}
+                  onTap={() => { if (!isDraggingRef.current) router.push(`/products/${product4.slug}`) }}
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-none overflow-hidden border border-border bg-card premium-shadow cursor-pointer select-none"
                 >
                   <img

@@ -12,7 +12,8 @@ export function BestSellersSection() {
 
   // Fetch products from database
   const { data: serverProducts = [] } = useProducts()
-  const sanitizedServer = sanitizeProducts(serverProducts)
+  const activeProductsSource = serverProducts.length > 0 ? serverProducts : mockProducts
+  const sanitizedServer = sanitizeProducts(activeProductsSource)
     .filter(p => p.image && !p.image.includes('placeholder.jpg'))
     .sort((a, b) => {
       const orderA = a.bestSellerOrder && a.bestSellerOrder > 0 ? a.bestSellerOrder : 9999;

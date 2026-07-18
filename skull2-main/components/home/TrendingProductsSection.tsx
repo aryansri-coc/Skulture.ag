@@ -107,12 +107,12 @@ export const TrendingProductsSection = () => {
 
   const serverFeatured = activeServerProducts.filter((p) => p.featured)
   
-  const products: ExtendedProduct[] = serverFeatured.length > 0
+  let products: ExtendedProduct[] = serverFeatured.length > 0
     ? serverFeatured
     : activeServerProducts
 
   if (products.length === 0) {
-    return null
+    products = mockProducts
   }
 
   const scroll = (direction: 'left' | 'right') => {
@@ -170,13 +170,13 @@ export const TrendingProductsSection = () => {
         </div>
 
         {/* Grid Container */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {isLoading ? (
             // Skeleton Loader
             [...Array(8)].map((_, i) => (
               <div
                 key={i}
-                className="w-full bg-secondary rounded-2xl h-[450px] animate-pulse border border-border"
+                className="w-full bg-secondary rounded-2xl h-[280px] sm:h-[450px] animate-pulse border border-border"
               />
             ))
           ) : (
@@ -191,7 +191,7 @@ export const TrendingProductsSection = () => {
                   onClick={handleLinkClick}
                 >
                   {/* Image Container with Actions overlay on hover */}
-                  <div className="h-64 sm:h-72 w-full relative bg-secondary overflow-hidden">
+                  <div className="h-40 sm:h-72 w-full relative bg-secondary overflow-hidden">
                     <img
                       src={product.image}
                       alt={product.name}
@@ -201,7 +201,7 @@ export const TrendingProductsSection = () => {
 
                     {/* New Badge */}
                     {product.isNew && (
-                      <span className="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">
+                      <span className="absolute top-2 left-2 sm:top-4 sm:left-4 bg-primary text-white text-[8px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2.5 sm:py-1 rounded-md uppercase tracking-wider">
                         NEW
                       </span>
                     )}
@@ -226,14 +226,14 @@ export const TrendingProductsSection = () => {
                   </div>
 
                   {/* Product Details */}
-                  <div className="p-6">
+                  <div className="p-3 sm:p-6">
                     {product.reviewsCount > 0 && (
                       <div className="flex items-center gap-1.5 mb-2">
                         <div className="flex text-primary">
                           {[...Array(5)].map((_, i) => (
                             <Star
                               key={i}
-                              className={`w-3.5 h-3.5 ${
+                              className={`w-3 h-3 sm:w-3.5 sm:h-3.5 ${
                                 i < Math.floor(product.rating)
                                   ? 'fill-primary text-primary'
                                   : 'text-white/10'
@@ -241,64 +241,64 @@ export const TrendingProductsSection = () => {
                             />
                           ))}
                         </div>
-                        <span className="text-[11px] text-muted-text font-medium">
+                        <span className="text-[9px] sm:text-[11px] text-muted-text font-medium">
                           ({product.reviewsCount})
                         </span>
                       </div>
                     )}
 
-                    <h4 className="text-primary-text font-bold text-lg group-hover:text-primary transition-colors duration-300 line-clamp-1">
+                    <h4 className="text-primary-text font-bold text-xs sm:text-lg group-hover:text-primary transition-colors duration-300 line-clamp-1">
                       {product.name}
                     </h4>
                     
-                    <p className="text-muted-text text-xs mt-1 line-clamp-2 leading-relaxed">
+                    <p className="text-muted-text text-[10px] sm:text-xs mt-1 line-clamp-2 leading-relaxed">
                       {product.description}
                     </p>
                   </div>
                 </Link>
 
                 {/* Footer price & cart row */}
-                <div className="px-6 pb-6 pt-2 flex flex-col gap-1.5 border-t border-border">
+                <div className="px-3 pb-3 sm:px-6 sm:pb-6 pt-2 flex flex-col gap-1.5 border-t border-border">
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col">
                       {product.eventPromo ? (
                         <>
-                          <span className="text-xs text-muted-text line-through font-medium leading-none">
+                          <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(product.price)}
                           </span>
-                          <span className="text-primary font-extrabold text-xl mt-1 leading-none">
+                          <span className="text-primary font-extrabold text-sm sm:text-xl mt-1 leading-none">
                             {formatPrice(product.eventPromo.discountedPrice)}
                           </span>
                         </>
                       ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
                         <>
-                          <span className="text-xs text-muted-text line-through font-medium leading-none">
+                          <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(product.compareAtPrice)}
                           </span>
-                          <span className="text-primary font-extrabold text-xl mt-1 leading-none">
+                          <span className="text-primary font-extrabold text-sm sm:text-xl mt-1 leading-none">
                             {formatPrice(product.price)}
                           </span>
                         </>
                       ) : (
-                        <span className="text-primary-text font-extrabold text-xl leading-none">
+                        <span className="text-primary-text font-extrabold text-sm sm:text-xl leading-none">
                           {formatPrice(product.price)}
                         </span>
                       )}
                     </div>
                     <button
                       onClick={(e) => handleAddToCart(product, e)}
-                      className="px-4 py-2 border border-border hover:border-primary hover:bg-primary hover:text-white text-primary-text rounded-lg text-xs font-semibold transition-all duration-300 cursor-pointer flex items-center gap-1.5 animate-none"
+                      className="px-2 py-1 sm:px-4 sm:py-2 border border-border hover:border-primary hover:bg-primary hover:text-white text-primary-text rounded-lg text-[10px] sm:text-xs font-semibold transition-all duration-300 cursor-pointer flex items-center gap-1 sm:gap-1.5 animate-none"
                     >
-                      <ShoppingCart className="w-3.5 h-3.5" />
-                      Add
+                      <ShoppingCart className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
+                      <span className="hidden xs:inline">Add</span>
                     </button>
                   </div>
                   {product.eventPromo ? (
-                    <div className="text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
+                    <div className="text-[8px] sm:text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
                       {product.eventPromo.discountPercentage}% OFF — Under {product.eventPromo.eventTitle}
                     </div>
                   ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
-                    <div className="text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
+                    <div className="text-[8px] sm:text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
                       ↓{Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}% OFF
                     </div>
                   ) : null}
