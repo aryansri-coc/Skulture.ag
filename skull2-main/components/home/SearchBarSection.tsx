@@ -69,7 +69,7 @@ export const SearchBarSection = () => {
           {/* Quick Suggestions */}
           <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
             <span className="text-muted-text text-sm font-medium">Try searching:</span>
-            {suggestions.map((suggestion) => (
+            {suggestions.map((suggestion: string) => (
               <button
                 key={suggestion}
                 onClick={() => handleSuggestionClick(suggestion)}
