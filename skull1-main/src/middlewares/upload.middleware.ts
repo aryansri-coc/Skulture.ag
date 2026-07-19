@@ -1,16 +1,22 @@
 import multer from 'multer';
 import path from 'path';
+import fs from 'fs';
 import { Request } from 'express';
 import { AppError } from './error.middleware';
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     // Determine path based on endpoint type
-    if (req.originalUrl.includes('custom-requests')) {
-      cb(null, path.join(__dirname, '../../uploads/custom-files'));
-    } else {
-      cb(null, path.join(__dirname, '../../uploads/temp'));
+    const uploadPath = req.originalUrl.includes('custom-requests')
+      ? path.join(__dirname, '../../uploads/custom-files')
+      : path.join(__dirname, '../../uploads/temp');
+
+    // Ensure the upload directory exists
+    if (!fs.existsSync(uploadPath)) {
+      fs.mkdirSync(uploadPath, { recursive: true });
     }
+
+    cb(null, uploadPath);
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
