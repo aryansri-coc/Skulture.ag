@@ -266,3 +266,24 @@ body.compact-layout .mb-20 {
 body.compact-layout .mb-12 {
   margin-bottom: 1.5rem !important;
 }
+
+/* Adjust top paddings for sticky header alignment on all pages */
+main > div.pt-32:first-of-type,
+main > div.pt-28:first-of-type,
+main > div.pt-24:first-of-type,
+main > section.pt-28:first-of-type,
+main > section.pt-32:first-of-type,
+main > section.pt-24:first-of-type {
+  padding-top: 1.5rem !important;
+}
+
+@media (min-width: 768px) {
+  main > div.pt-32:first-of-type,
+  main > div.pt-28:first-of-type,
+  main > div.pt-24:first-of-type,
+  main > section.pt-28:first-of-type,
+  main > section.pt-32:first-of-type,
+  main > section.pt-24:first-of-type {
+    padding-top: 3rem !important;
+  }
+}
