@@ -108,7 +108,11 @@ export class OrderService {
           include: {
             items: {
               include: {
-                product: true,
+                product: {
+                  include: {
+                    events: true,
+                  },
+                },
                 variant: true,
               },
             },
@@ -176,6 +180,15 @@ export class OrderService {
             if (updatedProduct.count === 0) {
               throw new AppError(400, `Insufficient stock for product: ${product.name}`);
             }
+          }
+
+          // Apply active event promo discount if any
+          const now = new Date();
+          const activeEvent = product.events?.find(
+            (e: any) => e.isActive && new Date(e.startDate) <= now && new Date(e.endDate) >= now && e.discountPercentage > 0
+          );
+          if (activeEvent) {
+            itemPrice = Number((itemPrice * (1 - activeEvent.discountPercentage / 100)).toFixed(2));
           }
 
           const itemTotal = itemPrice * cartItem.quantity;

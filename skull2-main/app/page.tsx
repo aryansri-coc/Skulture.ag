@@ -7,8 +7,6 @@ import { ShopByCategorySection } from '@/components/home/ShopByCategorySection'
 import { BestSellersSection } from '@/components/home/BestSellersSection'
 import { NewArrivalsSection } from '@/components/home/NewArrivalsSection'
 import { CustomOrderBannerSection } from '@/components/home/CustomOrderBannerSection'
-import { CustomerCreationsSection } from '@/components/home/CustomerCreationsSection'
-import { ReviewsSection } from '@/components/home/ReviewsSection'
 import { FinalCTASection } from '@/components/home/FinalCTASection'
 import { Footer } from '@/components/layout/Footer'
 
@@ -24,11 +22,10 @@ export default function HomePage() {
       <ShopByCategorySection />
       <NewArrivalsSection />
       <CustomOrderBannerSection />
-      <CustomerCreationsSection />
-      <ReviewsSection />
       <FinalCTASection />
       <Footer />
     </main>
   )
 }
+
 
