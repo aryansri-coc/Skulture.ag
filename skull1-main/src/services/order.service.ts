@@ -187,6 +187,7 @@ export class OrderService {
           const activeEvent = product.events?.find(
             (e: any) => e.isActive && new Date(e.startDate) <= now && new Date(e.endDate) >= now && e.discountPercentage > 0
           );
+          logger.info(`DEBUG ORDER PRICE: Product=${product.name}, BasePrice=${product.price}, VariantId=${cartItem.variantId}, ItemPriceBeforeEvent=${itemPrice}, Events=${JSON.stringify(product.events || [])}, ActiveEvent=${JSON.stringify(activeEvent || null)}`);
           if (activeEvent) {
             itemPrice = Number((itemPrice * (1 - activeEvent.discountPercentage / 100)).toFixed(2));
           }
