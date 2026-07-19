@@ -110,13 +110,24 @@ function ProductsContent() {
     return slugs
   }, [allProductsForCategories])
 
-  const sanitizedProducts = sanitizeProducts(products).filter((p: any) => {
-    const categorySlug = p.category?.slug || '';
-    return categorySlug !== 'custom-orders';
-  })
+  const sanitizedProducts = useMemo(() => {
+    return sanitizeProducts(products).filter((p: any) => {
+      const categorySlug = p.category?.slug || '';
+      return categorySlug !== 'custom-orders';
+    })
+  }, [products]);
+
+  const shuffledSanitizedProducts = useMemo(() => {
+    const list = [...sanitizedProducts];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    return list;
+  }, [sanitizedProducts]);
 
   const filteredProducts = useMemo(() => {
-    let list = sanitizedProducts;
+    let list = shuffledSanitizedProducts;
     
     // Price filter
     list = list.filter((p: any) => {
@@ -150,7 +161,7 @@ function ProductsContent() {
     }
 
     return list;
-  }, [sanitizedProducts, minPrice, maxPrice, selectedDeal, selectedColour, minRating])
+  }, [shuffledSanitizedProducts, minPrice, maxPrice, selectedDeal, selectedColour, minRating])
 
   const renderFiltersContent = () => (
     <>
@@ -381,7 +392,7 @@ function ProductsContent() {
             {/* Products Grid */}
             <div className="lg:col-span-3">
               {isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6">
                   {[...Array(6)].map((_, i) => (
                     <div key={i} className="space-y-4">
                       <div className="aspect-square bg-secondary rounded-lg animate-pulse" />
@@ -400,7 +411,7 @@ function ProductsContent() {
                 </div>
               ) : (
                 <motion.div
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                  className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.6 }}
