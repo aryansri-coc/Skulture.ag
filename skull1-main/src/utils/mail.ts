@@ -350,3 +350,71 @@ export async function sendSupportRequestEmail(
     }
   }
 }
+
+export async function sendWelcomeEmail(to: string, name: string): Promise<void> {
+  const subject = "Welcome to Skulture! - Let's Get Creative";
+  const htmlContent = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
+      <h2 style="color: #333333; text-align: center; border-bottom: 2px solid #ff4444; padding-bottom: 10px;">Welcome to Skulture!</h2>
+      <p style="font-size: 16px; color: #555555;">Hi ${name},</p>
+      <p style="font-size: 16px; color: #555555;">Thank you for successfully verifying your account. We are absolutely thrilled to have you join the Skulture community!</p>
+      <p style="font-size: 14px; color: #555555; line-height: 1.5;">
+        At Skulture, we specialize in high-quality, premium 3D printing products, custom manufacturing solutions, and creative models.
+        You can now explore our full product catalog, customize items, and manage your orders directly from your personal dashboard.
+      </p>
+      
+      <div style="text-align: center; margin: 30px 0;">
+        <a href="https://skulture.in/products" style="font-size: 14px; font-weight: bold; color: #ffffff; background-color: #ff4444; padding: 12px 25px; border-radius: 5px; text-decoration: none; display: inline-block;">
+          Explore Products
+        </a>
+      </div>
+      
+      <p style="font-size: 14px; color: #555555;">If you ever have any questions or custom inquiries, please don't hesitate to reach out to us using the Support Inquiry form in your dashboard or reply directly to this email.</p>
+      <hr style="border: none; border-top: 1px solid #eeeeee; margin: 20px 0;" />
+      <p style="font-size: 12px; color: #999999; text-align: center;">Let's print something amazing together!<br /><strong>Team Skulture</strong></p>
+    </div>
+  `;
+
+  try {
+    const fromAddress = env.EMAIL_FROM_NOREPLY;
+    if (transporter) {
+      const from = env.SMTP_FROM_EMAIL || env.SMTP_USER || fromAddress;
+      await transporter.sendMail({
+        from,
+        to,
+        subject,
+        html: htmlContent,
+      });
+      logger.info(`Welcome email successfully sent via SMTP to ${to} from ${from}.`);
+      return;
+    }
+
+    if (resend) {
+      const { data, error } = await resend.emails.send({
+        from: fromAddress,
+        to: [to],
+        subject,
+        html: htmlContent,
+      });
+
+      if (error) {
+        logger.error(`Resend API returned error for welcome email to ${to}:`, error);
+        throw new Error(error.message);
+      }
+
+      logger.info(`Welcome email successfully sent via Resend.`, {
+        to,
+        from: fromAddress,
+        emailId: data?.id,
+      });
+      return;
+    }
+
+    // Mock Fallback
+    if (env.NODE_ENV === 'development') {
+      logger.warn(`[MAIL MOCK] Neither SMTP nor Resend API key is configured. Welcome email simulated for ${to} (${name}).`);
+    }
+  } catch (err: any) {
+    logger.error(`Failed to send welcome email to ${to} (from: ${env.EMAIL_FROM_NOREPLY}):`, err);
+  }
+}

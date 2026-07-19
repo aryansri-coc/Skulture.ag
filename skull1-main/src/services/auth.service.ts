@@ -10,7 +10,7 @@ import { authConfig } from '../config/auth';
 import logger from '../utils/logger';
 import crypto from 'crypto';
 import { prisma } from '../config/database';
-import { sendOtpEmail, sendPasswordResetOtpEmail } from '../utils/mail';
+import { sendOtpEmail, sendPasswordResetOtpEmail, sendWelcomeEmail } from '../utils/mail';
 import bcrypt from 'bcrypt';
 import { getFirebaseAdmin } from '../config/firebase';
 import { getAuth } from 'firebase-admin/auth';
@@ -208,6 +208,12 @@ export class AuthService {
     await userRepository.update(user.id, {
       isVerified: true,
     });
+
+    try {
+      await sendWelcomeEmail(user.email, user.name || 'User');
+    } catch (welcomeErr) {
+      logger.error(`Failed to send welcome email to ${user.email} after OTP verification:`, welcomeErr);
+    }
 
     await prisma.emailOTP.delete({
       where: { id: record.id },
