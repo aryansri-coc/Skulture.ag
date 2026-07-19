@@ -198,7 +198,11 @@ export class InquiryService {
     await this.getInquiryById(id);
     return prisma.inquiry.update({
       where: { id },
-      data: { status },
+      data: { 
+        status,
+        isReadByCustomer: false,
+        updatedAt: new Date()
+      },
     });
   }
 
