@@ -424,6 +424,13 @@ export class AuthService {
           role: Role.CUSTOMER,
           isVerified: true, // Google accounts are pre-verified
         });
+
+        // Send Welcome Email for Google Registrations
+        try {
+          await sendWelcomeEmail(user.email, user.name || 'User');
+        } catch (welcomeErr) {
+          logger.error(`Failed to send welcome email to Google user ${user.email} after registration:`, welcomeErr);
+        }
       }
 
       const token = generateToken({
