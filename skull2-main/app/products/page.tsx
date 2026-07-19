@@ -1,13 +1,14 @@
 'use client'
 
 import { useState, useEffect, Suspense, useMemo } from 'react'
-import { motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { useProducts, useCategories, useTags } from '@/hooks/useProducts'
 import { ProductCard } from '@/components/products/ProductCard'
 import { sanitizeProducts } from '@/lib/mockProducts'
 import { useSearchParams } from 'next/navigation'
+import { X, SlidersHorizontal } from 'lucide-react'
 
 function ProductsContent() {
   const searchParams = useSearchParams()
@@ -18,6 +19,7 @@ function ProductsContent() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null)
   const [selectedTag, setSelectedTag] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
 
   // Price, Deals, and Colour filter states
   const [minPrice, setMinPrice] = useState(68)
@@ -150,6 +152,160 @@ function ProductsContent() {
     return list;
   }, [sanitizedProducts, minPrice, maxPrice, selectedDeal, selectedColour, minRating])
 
+  const renderFiltersContent = () => (
+    <>
+      {/* Search */}
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-2">Search</label>
+        <input
+          type="text"
+          placeholder="Search products..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/40 smooth-transition text-xs"
+        />
+      </div>
+
+      {/* Price Filter */}
+      <div className="space-y-3">
+        <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Price</label>
+         <div className="text-xs font-semibold text-secondary-text">
+          ₹{minPrice.toLocaleString()} – ₹{maxPrice.toLocaleString()}{maxPrice === 10000 ? '+' : ''}
+        </div>
+        <input
+          type="range"
+          min="68"
+          max="10000"
+          value={maxPrice}
+          onChange={(e) => setMaxPrice(Number(e.target.value))}
+          className="w-full accent-primary bg-secondary h-1.5 rounded-lg cursor-pointer focus:outline-none"
+        />
+        <div className="flex flex-col gap-1.5 pt-1">
+          {[
+            { label: 'Up to ₹350', min: 68, max: 350 },
+            { label: '₹350 - ₹500', min: 350, max: 500 },
+            { label: '₹500 - ₹800', min: 500, max: 800 },
+            { label: '₹800 - ₹1,100', min: 800, max: 1100 },
+            { label: 'Over ₹1,100', min: 1100, max: 10000 }
+          ].map((bracket) => (
+            <button
+              key={bracket.label}
+              type="button"
+              onClick={() => {
+                setMinPrice(bracket.min)
+                setMaxPrice(bracket.max)
+              }}
+              className={`text-left text-xs smooth-transition cursor-pointer ${
+                minPrice === bracket.min && maxPrice === bracket.max
+                  ? 'text-primary font-bold'
+                  : 'text-secondary-text hover:text-primary-text'
+              }`}
+            >
+              {bracket.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Deals & Discounts Filter */}
+      <div className="space-y-2">
+        <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Deals & Discounts</label>
+        <div className="flex flex-col gap-1.5">
+          {[
+            { id: 'all', label: 'All Discounts' },
+            { id: 'buy_more', label: 'Buy More, Save More' },
+            { id: 'coupons', label: 'Coupons' },
+            { id: 'today', label: 'Today\'s Deals' }
+          ].map((deal) => (
+            <button
+              key={deal.id}
+              type="button"
+              onClick={() => setSelectedDeal(deal.id)}
+              className={`text-left text-xs smooth-transition cursor-pointer ${
+                selectedDeal === deal.id
+                  ? 'text-primary font-bold'
+                  : 'text-secondary-text hover:text-primary-text'
+              }`}
+            >
+              {deal.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Category Filter */}
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-3">Category</label>
+        <div className="space-y-2">
+          <button
+            onClick={() => setSelectedCategory(null)}
+            className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
+              !selectedCategory
+                ? 'bg-primary text-white font-semibold'
+                : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
+            }`}
+          >
+            All
+          </button>
+           {serverCategories
+            .filter((cat: any) => {
+              if (cat.slug === 'custom-orders') return false
+              const slugLower = cat.slug.toLowerCase()
+              const nameSlug = cat.name.toLowerCase().replace(/\s+/g, '-')
+              return availableCategorySlugs.has(slugLower) || availableCategorySlugs.has(nameSlug)
+            })
+            .map((cat: any) => (
+              <button
+                key={cat.id}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
+                  selectedCategory === cat.slug
+                    ? 'bg-primary text-white font-semibold'
+                    : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
+                }`}
+              >
+                {cat.name}
+              </button>
+            ))}
+        </div>
+      </div>
+
+      {/* Theme Filter */}
+      {serverTags.length > 0 && (
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-3">Themes / Franchise</label>
+          <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <button
+              onClick={() => setSelectedTag(null)}
+              className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
+                !selectedTag
+                  ? 'bg-primary text-white font-semibold'
+                  : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
+              }`}
+            >
+              All Themes
+            </button>
+            {serverTags
+              .filter((tag: any) => !['resin', 'tabletop', 'pla'].includes(tag.slug.toLowerCase()))
+              .map((tag: any) => (
+              <button
+                key={tag.id}
+                onClick={() => setSelectedTag(tag.slug)}
+                className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
+                  selectedTag === tag.slug
+                    ? 'bg-primary text-white font-semibold'
+                    : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
+                }`}
+              >
+                {tag.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  )
+
   return (
     <main className="min-h-screen bg-background bg-drafting-grid text-primary-text transition-colors duration-300">
       <Navbar />
@@ -196,164 +352,28 @@ function ProductsContent() {
       {/* Products Section */}
       <div className="py-6 md:py-8">
         <div className="container mx-auto px-4 md:px-6">
+          
+          {/* Mobile Filter Button */}
+          <div className="lg:hidden flex items-center justify-between gap-4 mb-5">
+            <button
+              onClick={() => setShowMobileFilters(true)}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-secondary border border-border hover:border-primary/50 text-primary-text font-bold text-xs uppercase tracking-wider rounded-xl smooth-transition cursor-pointer"
+            >
+              <SlidersHorizontal className="w-4 h-4 text-primary" />
+              <span>Filter & Search Options</span>
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Filters Sidebar */}
-            <div className="lg:col-span-1">
+            {/* Desktop Filters Sidebar (hidden on mobile, visible on desktop) */}
+            <div className="hidden lg:block lg:col-span-1">
               <motion.div
                 className="sticky top-24 max-h-[calc(100vh-120px)] overflow-y-auto pr-2 pb-6 space-y-6 scrollbar-none"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                {/* Search */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-2">Search</label>
-                  <input
-                    type="text"
-                    placeholder="Search products..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/40 smooth-transition text-xs"
-                  />
-                </div>
-
-                {/* Price Filter */}
-                <div className="space-y-3">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Price</label>
-                   <div className="text-xs font-semibold text-secondary-text">
-                    ₹{minPrice.toLocaleString()} – ₹{maxPrice.toLocaleString()}{maxPrice === 10000 ? '+' : ''}
-                  </div>
-                  <input
-                    type="range"
-                    min="68"
-                    max="10000"
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
-                    className="w-full accent-primary bg-secondary h-1.5 rounded-lg cursor-pointer focus:outline-none"
-                  />
-                  <div className="flex flex-col gap-1.5 pt-1">
-                    {[
-                      { label: 'Up to ₹350', min: 68, max: 350 },
-                      { label: '₹350 - ₹500', min: 350, max: 500 },
-                      { label: '₹500 - ₹800', min: 500, max: 800 },
-                      { label: '₹800 - ₹1,100', min: 800, max: 1100 },
-                      { label: 'Over ₹1,100', min: 1100, max: 10000 }
-                    ].map((bracket) => (
-                      <button
-                        key={bracket.label}
-                        type="button"
-                        onClick={() => {
-                          setMinPrice(bracket.min)
-                          setMaxPrice(bracket.max)
-                        }}
-                        className={`text-left text-xs smooth-transition cursor-pointer ${
-                          minPrice === bracket.min && maxPrice === bracket.max
-                            ? 'text-primary font-bold'
-                            : 'text-secondary-text hover:text-primary-text'
-                        }`}
-                      >
-                        {bracket.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Deals & Discounts Filter */}
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Deals & Discounts</label>
-                  <div className="flex flex-col gap-1.5">
-                    {[
-                      { id: 'all', label: 'All Discounts' },
-                      { id: 'buy_more', label: 'Buy More, Save More' },
-                      { id: 'coupons', label: 'Coupons' },
-                      { id: 'today', label: 'Today\'s Deals' }
-                    ].map((deal) => (
-                      <button
-                        key={deal.id}
-                        type="button"
-                        onClick={() => setSelectedDeal(deal.id)}
-                        className={`text-left text-xs smooth-transition cursor-pointer ${
-                          selectedDeal === deal.id
-                            ? 'text-primary font-bold'
-                            : 'text-secondary-text hover:text-primary-text'
-                        }`}
-                      >
-                        {deal.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Category Filter */}
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-3">Category</label>
-                  <div className="space-y-2">
-                    <button
-                      onClick={() => setSelectedCategory(null)}
-                      className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
-                        !selectedCategory
-                          ? 'bg-primary text-white font-semibold'
-                          : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
-                      }`}
-                    >
-                      All
-                    </button>
-                     {serverCategories
-                      .filter((cat: any) => {
-                        if (cat.slug === 'custom-orders') return false
-                        const slugLower = cat.slug.toLowerCase()
-                        const nameSlug = cat.name.toLowerCase().replace(/\s+/g, '-')
-                        return availableCategorySlugs.has(slugLower) || availableCategorySlugs.has(nameSlug)
-                      })
-                      .map((cat: any) => (
-                        <button
-                          key={cat.id}
-                          onClick={() => setSelectedCategory(cat.slug)}
-                          className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
-                            selectedCategory === cat.slug
-                              ? 'bg-primary text-white font-semibold'
-                              : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
-                          }`}
-                        >
-                          {cat.name}
-                        </button>
-                      ))}
-                  </div>
-                </div>
-
-                {/* Theme Filter */}
-                {serverTags.length > 0 && (
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-primary-text mb-3">Themes / Franchise</label>
-                    <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                      <button
-                        onClick={() => setSelectedTag(null)}
-                        className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
-                          !selectedTag
-                            ? 'bg-primary text-white font-semibold'
-                            : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
-                        }`}
-                      >
-                        All Themes
-                      </button>
-                      {serverTags
-                        .filter((tag: any) => !['resin', 'tabletop', 'pla'].includes(tag.slug.toLowerCase()))
-                        .map((tag: any) => (
-                        <button
-                          key={tag.id}
-                          onClick={() => setSelectedTag(tag.slug)}
-                          className={`w-full text-left px-3 py-2 rounded-lg smooth-transition text-xs cursor-pointer ${
-                            selectedTag === tag.slug
-                              ? 'bg-primary text-white font-semibold'
-                              : 'bg-secondary text-secondary-text hover:bg-card hover:text-primary-text'
-                          }`}
-                        >
-                          {tag.name}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                {renderFiltersContent()}
               </motion.div>
             </div>
 
@@ -393,6 +413,56 @@ function ProductsContent() {
           </div>
         </div>
       </div>
+
+      {/* Mobile Drawer Overlay */}
+      <AnimatePresence>
+        {showMobileFilters && (
+          <div className="fixed inset-0 z-50 lg:hidden flex justify-end">
+            {/* Backdrop */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowMobileFilters(false)}
+              className="fixed inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
+            />
+            {/* Drawer Content */}
+            <motion.div 
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'tween', duration: 0.3 }}
+              className="relative w-full max-w-[300px] bg-background border-l border-border text-primary-text p-5 shadow-2xl flex flex-col h-full z-10"
+            >
+              {/* Header */}
+              <div className="flex justify-between items-center pb-4 border-b border-border mb-5">
+                <h4 className="font-extrabold text-xs uppercase tracking-wider">Filters & Search</h4>
+                <button 
+                  onClick={() => setShowMobileFilters(false)}
+                  className="p-1 hover:bg-secondary rounded-lg cursor-pointer"
+                >
+                  <X className="w-5 h-5 text-primary-text" />
+                </button>
+              </div>
+              
+              {/* Scrollable Filters */}
+              <div className="flex-1 overflow-y-auto pr-1 space-y-6 scrollbar-none pb-8">
+                {renderFiltersContent()}
+              </div>
+
+              {/* Bottom Actions */}
+              <div className="pt-4 border-t border-border mt-auto">
+                <button
+                  onClick={() => setShowMobileFilters(false)}
+                  className="w-full py-3 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg cursor-pointer"
+                >
+                  Apply & View Products
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       <Footer />
     </main>

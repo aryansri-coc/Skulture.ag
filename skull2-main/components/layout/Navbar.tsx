@@ -32,6 +32,29 @@ export const Navbar = () => {
   const [notifications, setNotifications] = useState<any[]>([])
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
 
+  const [showMobileSearch, setShowMobileSearch] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      
+      // If we scroll down (current Y is greater than last Y) and past 50px threshold, hide mobile search
+      if (currentScrollY > lastScrollY && currentScrollY > 50) {
+        setShowMobileSearch(false);
+      } else {
+        // Scrolling up, show mobile search
+        setShowMobileSearch(true);
+      }
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
+
   // Fetch unread support replies, order updates, and project updates
   useEffect(() => {
     if (!user) {
@@ -768,6 +791,175 @@ export const Navbar = () => {
                     </motion.div>
                   )}
                 </AnimatePresence>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Search Bar Row */}
+        <div className={`md:hidden mt-3.5 transition-all duration-300 ease-in-out origin-top overflow-hidden ${
+          showMobileSearch 
+            ? 'max-h-96 opacity-100 mb-1' 
+            : 'max-h-0 opacity-0 pointer-events-none mt-0 mb-0 scale-y-95'
+        }`}>
+          <div className="relative w-full">
+            <div className="flex items-center bg-secondary/85 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-2xl overflow-hidden shadow-xl transition-all duration-300">
+              <Search className="w-5 h-5 text-muted-text ml-4 transition-colors duration-300" />
+              <input
+                type="text"
+                placeholder="Search products, categories..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onFocus={() => setIsSearchFocused(true)}
+                onBlur={() => setIsSearchFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    handleSearchSubmit(e);
+                  }
+                }}
+                className="w-full py-2.5 px-3 bg-transparent text-primary-text placeholder-muted-text text-sm focus:outline-none tracking-wide"
+              />
+              <button
+                type="button"
+                data-filter-btn
+                onClick={() => {
+                  setIsFilterOpen(!isFilterOpen);
+                  setIsSearchFocused(false);
+                }}
+                className={`p-2 rounded-xl text-muted-text hover:text-primary-text smooth-transition shrink-0 mr-1 cursor-pointer hover:bg-white/5 ${
+                  isFilterOpen ? 'text-primary' : ''
+                }`}
+                title="Search Filter Options"
+              >
+                <SlidersHorizontal className="w-4.5 h-4.5" />
+              </button>
+              <button
+                type="submit"
+                onClick={handleSearchSubmit}
+                className="mr-2 px-3 py-1.5 bg-primary hover:bg-primary/95 text-white text-xs font-semibold rounded-xl transition-all duration-300"
+              >
+                Search
+              </button>
+            </div>
+
+            {/* Mobile Filter Options Panel */}
+            {isFilterOpen && (
+              <div data-filter-menu className="absolute top-full left-0 right-0 mt-2 bg-popover border border-border rounded-2xl p-4.5 shadow-2xl z-50 space-y-4 max-h-[350px] overflow-y-auto">
+                <div className="flex justify-between items-center pb-2 border-b border-border">
+                  <span className="text-primary-text text-xs font-black uppercase tracking-wider">Search Filters</span>
+                  <button
+                    onClick={() => {
+                      setSelectedFilterSort('');
+                      setSelectedFilterCategory('');
+                    }}
+                    className="text-[10px] text-primary hover:underline font-bold uppercase tracking-wider"
+                  >
+                    Clear All
+                  </button>
+                </div>
+                
+                {/* Sort Section */}
+                <div>
+                  <span className="text-[10px] text-muted-text font-black uppercase tracking-widest block mb-2">Sort By</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { id: 'price_asc', label: 'Price: Low to High' },
+                      { id: 'price_desc', label: 'Price: High to Low' },
+                      { id: 'bestsellers', label: 'Best Sellers' },
+                      { id: 'newest', label: 'Newest Arrivals' }
+                    ].map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSelectedFilterSort(selectedFilterSort === opt.id ? '' : opt.id)}
+                        className={`px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wide border text-center transition-all cursor-pointer ${
+                          selectedFilterSort === opt.id
+                            ? 'bg-primary border-primary text-white font-extrabold'
+                            : 'bg-secondary/40 border-border text-secondary-text hover:border-muted-text'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                 {/* Category Section */}
+                <div>
+                  <span className="text-[10px] text-muted-text font-black uppercase tracking-widest block mb-2">Category</span>
+                  <div className="grid grid-cols-2 gap-2">
+                    {categories.length > 0 ? (
+                      categories
+                        .filter((cat: any) => cat.slug !== 'custom-orders')
+                        .map((cat: any) => (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setSelectedFilterCategory(selectedFilterCategory === cat.slug ? '' : cat.slug)}
+                            className={`px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wide border text-center transition-all cursor-pointer truncate ${
+                              selectedFilterCategory === cat.slug
+                                ? 'bg-primary border-primary text-white font-extrabold'
+                                : 'bg-secondary/40 border-border text-secondary-text hover:border-muted-text'
+                            }`}
+                            title={cat.name}
+                          >
+                            {cat.name}
+                          </button>
+                        ))
+                    ) : (
+                      <span className="text-[10px] text-muted-text italic col-span-2">Loading categories...</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Apply Button */}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSearchSubmit}
+                    className="w-full py-2 bg-primary hover:bg-primary/90 text-white text-xs font-black uppercase tracking-widest rounded-xl transition-all shadow-lg cursor-pointer"
+                  >
+                    Apply Filters & Search
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Mobile Dropdown Suggestions */}
+            {isSearchFocused && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-popover border border-border rounded-2xl p-4 shadow-2xl z-50 max-h-[300px] overflow-y-auto">
+                <span className="text-muted-text text-[10px] font-bold uppercase tracking-wider block mb-2 px-2">
+                  {filteredSuggestions.length > 0 ? 'Try searching:' : 'No Product found'}
+                </span>
+                <div className="grid grid-cols-1 gap-1">
+                  {filteredSuggestions.length > 0 ? (
+                    filteredSuggestions.map((item) => (
+                      <button
+                        key={item.name}
+                        onMouseDown={() => handleSuggestionClick(item.name)}
+                        className="w-full text-left px-3 py-2 hover:bg-secondary hover:text-primary rounded-lg text-primary-text text-xs font-semibold smooth-transition cursor-pointer flex items-center gap-3"
+                      >
+                        {item.image && (
+                          <div className="w-8 h-8 rounded border border-border overflow-hidden shrink-0 bg-secondary flex items-center justify-center">
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = '/placeholder.jpg'
+                              }}
+                            />
+                          </div>
+                        )}
+                        <span>{item.name}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-3 py-2 text-muted-text text-xs italic">
+                      No matching products found in suggestions
+                    </div>
+                  )}
+                </div>
               </div>
             )}
           </div>

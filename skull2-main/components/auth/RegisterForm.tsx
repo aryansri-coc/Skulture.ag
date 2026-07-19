@@ -135,6 +135,7 @@ export const RegisterForm = () => {
           type="text"
           placeholder="Aarav Sharma"
           {...register('name')}
+          maxLength={50}
           className="w-full px-4 py-2.5 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm"
           disabled={isPending}
         />
@@ -152,6 +153,7 @@ export const RegisterForm = () => {
           type="email"
           placeholder="you@example.com"
           {...register('email')}
+          maxLength={100}
           className="w-full px-4 py-2.5 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm"
           disabled={isPending}
         />
@@ -170,6 +172,7 @@ export const RegisterForm = () => {
             type={showPassword ? 'text' : 'password'}
             placeholder="••••••••"
             {...register('password')}
+            maxLength={100}
             className="w-full px-4 py-2.5 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm pr-12"
             disabled={isPending}
           />
@@ -182,6 +185,9 @@ export const RegisterForm = () => {
             {showPassword ? 'Hide' : 'Show'}
           </button>
         </div>
+        <span className="text-[10px] text-amber-500 font-bold mt-1 block">
+          ⚠️ Password must be at least 8 characters, with 1 uppercase letter, 1 number, and 1 special symbol.
+        </span>
         {errors.password && (
           <p className="text-red-500 text-[11px] font-medium mt-0.5">{errors.password.message}</p>
         )}
@@ -196,6 +202,7 @@ export const RegisterForm = () => {
           type={showPassword ? 'text' : 'password'}
           placeholder="••••••••"
           {...register('confirmPassword')}
+          maxLength={100}
           className="w-full px-4 py-2.5 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm"
           disabled={isPending}
         />

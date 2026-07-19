@@ -92,6 +92,7 @@ export default function ContactPage() {
                   type="text"
                   placeholder="Your name"
                   {...register('name')}
+                  maxLength={50}
                   className="w-full px-4 py-3 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition"
                   disabled={isSubmitting}
                 />
@@ -107,6 +108,7 @@ export default function ContactPage() {
                   type="email"
                   placeholder="your@email.com"
                   {...register('email')}
+                  maxLength={100}
                   className="w-full px-4 py-3 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition"
                   disabled={isSubmitting}
                 />
@@ -122,6 +124,7 @@ export default function ContactPage() {
                   type="text"
                   placeholder="How can we help?"
                   {...register('subject')}
+                  maxLength={150}
                   className="w-full px-4 py-3 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition"
                   disabled={isSubmitting}
                 />
@@ -137,6 +140,7 @@ export default function ContactPage() {
                   placeholder="Tell us more..."
                   {...register('message')}
                   rows={6}
+                  maxLength={1000}
                   className="w-full px-4 py-3 bg-secondary border border-border rounded-lg text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition resize-none"
                   disabled={isSubmitting}
                 />

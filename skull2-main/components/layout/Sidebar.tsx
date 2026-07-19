@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useCategories } from '@/hooks/useProducts';
 import { useRouter } from 'next/navigation';
+import { useSettings } from '@/context/SettingsContext';
 
 type SidebarProps = {
   isOpen: boolean;
@@ -14,6 +15,7 @@ type SidebarProps = {
 export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
   const { user, logout, isAdmin } = useAuth();
   const { data: categories = [] } = useCategories();
+  const { appearance, accent, setAppearance, setAccent } = useSettings();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -60,7 +62,11 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           >
             {/* 1. Header Area (Amazon Style Blue/Slate Profile Banner) */}
             <div className="bg-slate-900 dark:bg-[#151922] text-white px-6 py-5 flex items-center justify-between border-b border-border/10">
-              <div className="flex items-center gap-3">
+              <Link
+                href={user ? "/dashboard" : "/auth/login"}
+                onClick={onClose}
+                className="flex items-center gap-3 hover:text-primary transition-colors cursor-pointer"
+              >
                 <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center border border-white/20">
                   {user?.picture ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -77,7 +83,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                 <span className="font-bold text-base tracking-wide select-none">
                   Hello, {user?.name ? user.name : 'Sign In'}
                 </span>
-              </div>
+              </Link>
               
               <button
                 onClick={onClose}
@@ -284,6 +290,62 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                       <span>Sign In</span>
                     </Link>
                   )}
+                </div>
+              </div>
+
+              {/* SECTION: Theme & Accent */}
+              <div className="py-4 px-6 space-y-3.5 border-t border-border/40">
+                <h3 className="text-[11px] font-bold text-muted-text uppercase tracking-wider pb-1">
+                  Theme & Accent
+                </h3>
+                
+                <div className="space-y-2">
+                  <div className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">Theme</div>
+                  <div className="flex gap-1.5">
+                    {(['light', 'dark', 'system'] as const).map((mode) => (
+                      <button
+                        key={mode}
+                        onClick={() => setAppearance(mode)}
+                        className={`flex-1 py-1.5 rounded text-[10px] font-black uppercase tracking-wider transition-all select-none cursor-pointer ${
+                          appearance === mode
+                            ? 'bg-primary text-white shadow-sm font-bold'
+                            : 'bg-secondary text-secondary-text hover:bg-border/40 font-medium'
+                        }`}
+                      >
+                        {mode}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">Accent</div>
+                  <div className="flex gap-2">
+                    {(['teal', 'red', 'blue', 'purple'] as const).map((color) => {
+                      const colors = {
+                        teal: 'bg-[#14B8A6]',
+                        red: 'bg-[#DC2626]',
+                        blue: 'bg-[#3B82F6]',
+                        purple: 'bg-[#8B5CF6]',
+                      }
+                      return (
+                        <button
+                          key={color}
+                          onClick={() => setAccent(color)}
+                          className={`w-5 h-5 rounded-full ${colors[color]} cursor-pointer flex items-center justify-center transition-all ${
+                            accent === color
+                              ? 'ring-2 ring-primary-text ring-offset-2 ring-offset-background scale-110'
+                              : 'hover:scale-105 opacity-80 hover:opacity-100'
+                          }`}
+                          title={color}
+                        >
+                          {accent === color && (
+                            <span className="block w-1.5 h-1.5 rounded-full bg-white" />
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
                 </div>
               </div>
 

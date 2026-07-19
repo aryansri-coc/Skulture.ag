@@ -906,6 +906,7 @@ export default function AccountPage() {
                       value={firstName}
                       onChange={(e) => setFirstName(e.target.value)}
                       placeholder="First Name"
+                      maxLength={50}
                       className="px-4 py-3 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white disabled:bg-gray-100 dark:disabled:bg-black/20 disabled:text-gray-500 disabled:cursor-not-allowed focus:outline-none focus:border-red-500 text-xs"
                     />
                     <input
@@ -914,6 +915,7 @@ export default function AccountPage() {
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       placeholder="Last Name"
+                      maxLength={50}
                       className="px-4 py-3 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white disabled:bg-gray-100 dark:disabled:bg-black/20 disabled:text-gray-500 disabled:cursor-not-allowed focus:outline-none focus:border-red-500 text-xs"
                     />
                   </div>
@@ -980,6 +982,7 @@ export default function AccountPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="Email Address"
+                      maxLength={100}
                       className="w-full px-4 py-3 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white disabled:bg-gray-100 dark:disabled:bg-black/20 disabled:text-gray-500 disabled:cursor-not-allowed focus:outline-none focus:border-red-500 text-xs"
                     />
                   </div>
@@ -1021,6 +1024,7 @@ export default function AccountPage() {
                         setPhoneInput(prefix + rest);
                       }}
                       placeholder="Mobile Number"
+                      maxLength={15}
                       className="w-full px-4 py-3 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white disabled:bg-gray-100 dark:disabled:bg-black/20 disabled:text-gray-500 disabled:cursor-not-allowed focus:outline-none focus:border-red-500 text-xs"
                     />
                   </div>
@@ -1079,6 +1083,7 @@ export default function AccountPage() {
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
                             placeholder="••••••••"
+                            maxLength={100}
                             className="w-full px-4 py-2.5 pr-10 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
                           />
                           <button
@@ -1099,6 +1104,7 @@ export default function AccountPage() {
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
                             placeholder="••••••••"
+                            maxLength={100}
                             className="w-full px-4 py-2.5 pr-10 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
                           />
                           <button
@@ -1122,6 +1128,7 @@ export default function AccountPage() {
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             placeholder="••••••••"
+                            maxLength={100}
                             className="w-full px-4 py-2.5 pr-10 border border-[#e0e0e0] dark:border-gray-800 rounded bg-gray-50/50 dark:bg-[#0b0c10] text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
                           />
                           <button
@@ -1260,7 +1267,7 @@ export default function AccountPage() {
                           type="text"
                           name="streetNo"
                           required
-                          maxLength={1000}
+                          maxLength={150}
                           value={addressForm.streetNo}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1274,7 +1281,7 @@ export default function AccountPage() {
                           type="text"
                           name="locality"
                           required
-                          maxLength={500}
+                          maxLength={100}
                           value={addressForm.locality}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1287,7 +1294,7 @@ export default function AccountPage() {
                         <input
                           type="text"
                           name="landmark"
-                          maxLength={500}
+                          maxLength={100}
                           value={addressForm.landmark}
                           onChange={handleAddressInputChange}
                           className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1307,6 +1314,7 @@ export default function AccountPage() {
                             type="text"
                             name="phone"
                             required
+                            maxLength={15}
                             value={addressForm.phone}
                             onChange={handleAddressInputChange}
                             className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1318,6 +1326,7 @@ export default function AccountPage() {
                           <input
                             type="text"
                             name="alternatePhone"
+                            maxLength={15}
                             value={addressForm.alternatePhone}
                             onChange={handleAddressInputChange}
                             className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1333,6 +1342,7 @@ export default function AccountPage() {
                             type="text"
                             name="city"
                             required
+                            maxLength={50}
                             value={addressForm.city}
                             onChange={handleAddressInputChange}
                             className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"
@@ -1345,6 +1355,7 @@ export default function AccountPage() {
                             type="text"
                             name="postalCode"
                             required
+                            maxLength={10}
                             value={addressForm.postalCode}
                             onChange={handleAddressInputChange}
                             className="w-full px-3 py-2.5 bg-white dark:bg-[#0b0c10] border border-gray-200 dark:border-gray-800 rounded text-black dark:text-white focus:outline-none focus:border-red-500 text-xs"

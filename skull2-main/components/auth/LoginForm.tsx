@@ -65,6 +65,7 @@ export const LoginForm = () => {
           type="email"
           placeholder="you@example.com"
           {...register('email')}
+          maxLength={100}
           className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm"
           disabled={isPending}
         />
@@ -83,6 +84,7 @@ export const LoginForm = () => {
             type={showPassword ? 'text' : 'password'}
             placeholder="••••••••"
             {...register('password')}
+            maxLength={100}
             className="w-full px-4 py-3 bg-secondary border border-border rounded-xl text-primary-text placeholder-muted-text focus:outline-none focus:border-primary/50 smooth-transition text-sm pr-12"
             disabled={isPending}
           />

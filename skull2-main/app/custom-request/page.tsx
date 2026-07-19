@@ -313,6 +313,7 @@ export default function CustomRequestPage() {
                       type="tel"
                       placeholder="e.g., +91 98765 43210"
                       {...register('phone')}
+                      maxLength={15}
                       onChange={(e) => {
                         let val = e.target.value;
                         if (!val.startsWith('+91')) {

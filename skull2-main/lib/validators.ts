@@ -8,18 +8,18 @@ const strongPassword = z.string()
 
 // Auth Schemas
 export const LoginSchema = z.object({
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: z.string().email('Invalid email address').max(100, 'Email must be at most 100 characters'),
+  password: z.string().min(6, 'Password must be at least 6 characters').max(100, 'Password must be at most 100 characters'),
 })
 
 export const RegisterSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().email('Invalid email address').max(100, 'Email must be at most 100 characters'),
   password: strongPassword,
-  name: z.string().min(2, 'Name must be at least 2 characters'),
+  name: z.string().min(2, 'Name must be at least 2 characters').max(50, 'Name must be at most 50 characters'),
 })
 
 export const ForgotPasswordSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().email('Invalid email address').max(100, 'Email must be at most 100 characters'),
 })
 
 export const ResetPasswordSchema = z.object({
@@ -33,14 +33,14 @@ export const ResetPasswordSchema = z.object({
 
 // Address Schema
 export const AddressSchema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
-  email: z.string().email('Invalid email address'),
+  fullName: z.string().min(2, 'Full name is required').max(50, 'Full name must be at most 50 characters'),
+  email: z.string().email('Invalid email address').max(100, 'Email must be at most 100 characters'),
   phone: z.string().regex(/^\+91\d{10}$/, 'Phone number must be exactly 10 digits (excluding +91)'),
-  street: z.string().min(5, 'Street address is required').max(1000, 'Street address must be at most 1000 characters'),
-  city: z.string().min(2, 'City is required'),
-  state: z.string().min(2, 'State is required'),
-  postalCode: z.string().min(5, 'Postal code is required'),
-  country: z.string().min(2, 'Country is required'),
+  street: z.string().min(5, 'Street address is required').max(150, 'Street address must be at most 150 characters'),
+  city: z.string().min(2, 'City is required').max(50, 'City must be at most 50 characters'),
+  state: z.string().min(2, 'State is required').max(50, 'State must be at most 50 characters'),
+  postalCode: z.string().min(5, 'Postal code is required').max(10, 'Postal code must be at most 10 characters'),
+  country: z.string().min(2, 'Country is required').max(50, 'Country must be at most 50 characters'),
 })
 
 // Review Schema
@@ -63,10 +63,10 @@ export const CustomRequestSchema = z.object({
 
 // Contact/Inquiry Schema
 export const ContactSchema = z.object({
-  name: z.string().min(2, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  subject: z.string().min(5, 'Subject is required'),
-  message: z.string().min(20, 'Message must be at least 20 characters'),
+  name: z.string().min(2, 'Name is required').max(50, 'Name must be at most 50 characters'),
+  email: z.string().email('Invalid email address').max(100, 'Email must be at most 100 characters'),
+  subject: z.string().min(5, 'Subject is required').max(150, 'Subject must be at most 150 characters'),
+  message: z.string().min(20, 'Message must be at least 20 characters').max(1000, 'Message must be at most 1000 characters'),
 })
 
 // Payment Order Schema

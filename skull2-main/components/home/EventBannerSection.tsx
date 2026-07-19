@@ -153,12 +153,15 @@ export function EventBannerSection() {
             >
               {/* Banner background with gradient overlay constrained to the text area */}
               {currentEvent.bannerUrl && (
-                <div 
-                  className="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-300 z-0"
-                  style={{ 
-                    backgroundImage: `linear-gradient(to right, rgba(18, 19, 26, 0.95) 35%, rgba(18, 19, 26, 0.8) 45%, rgba(18, 19, 26, 0) 65%), url(${currentEvent.bannerUrl})` 
-                  }}
-                />
+                <>
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center pointer-events-none transition-opacity duration-300 z-0"
+                    style={{ backgroundImage: `url(${currentEvent.bannerUrl})` }}
+                  />
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-b from-slate-950/95 via-slate-950/90 to-slate-950/75 lg:bg-gradient-to-r lg:from-slate-950/95 lg:via-slate-950/80 lg:to-transparent pointer-events-none z-0"
+                  />
+                </>
               )}
               
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
@@ -166,7 +169,7 @@ export function EventBannerSection() {
                 <div className="lg:col-span-7 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span 
-                      className="text-white text-[9px] font-black px-2.5 py-1 uppercase tracking-widest rounded"
+                      className="text-white text-[9px] font-black px-2.5 py-1 uppercase tracking-widest rounded animate-pulse"
                       style={{ backgroundColor: currentEvent.themeColor || 'var(--primary)' }}
                     >
                       Active Promo
@@ -174,14 +177,11 @@ export function EventBannerSection() {
                     <EventCountdown endDate={currentEvent.endDate} themeColor={currentEvent.themeColor} />
                   </div>
                   
-                  <h2 className="text-xl md:text-2xl font-black text-primary-text uppercase tracking-wide">
+                  <h2 className="text-2xl md:text-3xl font-black text-white uppercase tracking-wide drop-shadow-md">
                     {currentEvent.title}
                   </h2>
                   
-                  <p 
-                    className="text-xs leading-relaxed max-w-xl font-medium"
-                    style={{ color: currentEvent.themeColor || 'var(--muted-text)', opacity: currentEvent.themeColor ? 0.9 : undefined }}
-                  >
+                  <p className="text-xs leading-relaxed max-w-xl font-medium text-slate-350 drop-shadow-sm">
                     {currentEvent.description}
                   </p>
                   
@@ -189,7 +189,7 @@ export function EventBannerSection() {
                     <Link 
                       href={`/events/${currentEvent.id}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-white font-bold text-[10px] uppercase tracking-wider rounded transition-all shadow-md cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-white font-bold text-[10px] uppercase tracking-wider rounded transition-all shadow-md cursor-pointer hover:scale-102"
                       style={{ backgroundColor: currentEvent.themeColor || 'var(--primary)' }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = currentEvent.themeColor 
@@ -207,8 +207,8 @@ export function EventBannerSection() {
 
                 {/* Associated Event Products Showcase */}
                 {currentEvent.products && currentEvent.products.length > 0 && (
-                  <div className="lg:col-span-5 space-y-2.5 lg:max-w-[280px] lg:ml-auto w-full">
-                    <h4 className="text-[9px] font-black text-secondary-text uppercase tracking-widest">Featured Promo items</h4>
+                  <div className="lg:col-span-5 space-y-2.5 lg:max-w-[280px] lg:ml-auto w-full pt-4 lg:pt-0 border-t border-slate-800 lg:border-t-0">
+                    <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Featured Promo items</h4>
                     <div className="flex flex-col gap-3">
                       {currentEvent.products.slice(0, 2).map((prod: any) => {
                         const primaryImg = prod.images?.find((img: any) => img.isPrimary)?.url || prod.image || '/placeholder.jpg'
@@ -217,9 +217,9 @@ export function EventBannerSection() {
                             href={`/products/${prod.slug}`} 
                             key={prod.id}
                             onClick={(e) => e.stopPropagation()}
-                            className="group p-2.5 bg-background border border-border/80 hover:border-primary/45 rounded-xl smooth-transition flex items-center gap-3 cursor-pointer shadow-sm"
+                            className="group p-2.5 bg-slate-900/60 border border-slate-800/80 hover:border-primary/45 rounded-xl smooth-transition flex items-center gap-3 cursor-pointer shadow-sm hover:bg-slate-900/90"
                           >
-                            <div className="w-10 h-10 rounded border border-border overflow-hidden bg-secondary flex-shrink-0">
+                            <div className="w-10 h-10 rounded border border-slate-700 overflow-hidden bg-slate-800 flex-shrink-0">
                               <img 
                                 src={primaryImg} 
                                 alt={prod.name} 
@@ -227,8 +227,8 @@ export function EventBannerSection() {
                               />
                             </div>
                             <div className="overflow-hidden flex-1 text-xs">
-                              <p className="font-bold text-[11px] text-primary-text truncate group-hover:text-primary smooth-transition leading-tight">{prod.name}</p>
-                              <p className="text-[9px] text-muted-text capitalize mt-0.5">{prod.category?.name || 'Category'}</p>
+                              <p className="font-bold text-[11px] text-white truncate group-hover:text-primary smooth-transition leading-tight">{prod.name}</p>
+                              <p className="text-[9px] text-slate-400 capitalize mt-0.5">{prod.category?.name || 'Category'}</p>
                               <p className="text-xs font-black text-primary mt-1">₹{prod.price}</p>
                             </div>
                           </Link>

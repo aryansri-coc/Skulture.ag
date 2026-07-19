@@ -825,6 +825,7 @@ function CheckoutContent() {
                           type="text"
                           name="fullName"
                           required
+                          maxLength={50}
                           value={formData.fullName}
                           onChange={handleInputChange}
                           className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -837,6 +838,7 @@ function CheckoutContent() {
                           type="email"
                           name="email"
                           required
+                          maxLength={100}
                           value={formData.email}
                           onChange={handleInputChange}
                           className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1001,7 +1003,7 @@ function CheckoutContent() {
                                 name="streetNo"
                                 required
                                 minLength={2}
-                                maxLength={1000}
+                                maxLength={150}
                                 value={formData.streetNo}
                                 onChange={handleInputChange}
                                 className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1016,7 +1018,7 @@ function CheckoutContent() {
                                 name="locality"
                                 required
                                 minLength={3}
-                                maxLength={500}
+                                maxLength={100}
                                 value={formData.locality}
                                 onChange={handleInputChange}
                                 className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1029,7 +1031,7 @@ function CheckoutContent() {
                               <input
                                 type="text"
                                 name="landmark"
-                                maxLength={500}
+                                maxLength={100}
                                 value={formData.landmark}
                                 onChange={handleInputChange}
                                 className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1051,6 +1053,7 @@ function CheckoutContent() {
                                 name="phone"
                                 required
                                 minLength={10}
+                                maxLength={15}
                                 value={formData.phone}
                                 onChange={handleInputChange}
                                 className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1062,6 +1065,7 @@ function CheckoutContent() {
                               <input
                                 type="tel"
                                 name="alternatePhone"
+                                maxLength={15}
                                 value={formData.alternatePhone}
                                 onChange={handleInputChange}
                                 className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1077,6 +1081,7 @@ function CheckoutContent() {
                               name="city"
                               required
                               minLength={2}
+                              maxLength={50}
                               value={formData.city}
                               onChange={handleInputChange}
                               className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
@@ -1090,6 +1095,7 @@ function CheckoutContent() {
                               name="postalCode"
                               required
                               minLength={4}
+                              maxLength={10}
                               value={formData.postalCode}
                               onChange={handleInputChange}
                               className="w-full px-4 py-2 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-sm transition-all"
