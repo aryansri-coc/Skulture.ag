@@ -166,6 +166,26 @@ function ProductsContent() {
         />
       </div>
 
+      {/* Rating Filter */}
+      <div className="space-y-2">
+        <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Rating</label>
+        <div className="flex flex-wrap gap-1.5">
+          {[null, 4, 3, 2].map((rVal) => (
+            <button
+              key={rVal ?? 'all'}
+              onClick={() => setMinRating(rVal)}
+              className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                minRating === rVal
+                  ? 'bg-primary text-white shadow-md'
+                  : 'bg-secondary/40 hover:bg-secondary text-primary-text'
+              }`}
+            >
+              {rVal === null ? 'All' : `${rVal}★ & Up`}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* Price Filter */}
       <div className="space-y-3">
         <label className="block text-xs font-bold uppercase tracking-wider text-primary-text">Price</label>
@@ -326,25 +346,6 @@ function ProductsContent() {
               </p>
             </div>
             
-            {/* Rating Filter */}
-            <div className="flex items-center gap-2 bg-secondary/20 border border-border/80 px-3 py-2 rounded-xl w-max">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-muted-text mr-1">Rating:</span>
-              <div className="flex gap-1">
-                {[null, 4, 3, 2].map((rVal) => (
-                  <button
-                    key={rVal ?? 'all'}
-                    onClick={() => setMinRating(rVal)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-extrabold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
-                      minRating === rVal
-                        ? 'bg-primary text-white shadow-md'
-                        : 'bg-secondary/40 hover:bg-secondary text-primary-text'
-                    }`}
-                  >
-                    {rVal === null ? 'All' : `${rVal}★ & Up`}
-                  </button>
-                ))}
-              </div>
-            </div>
           </motion.div>
         </div>
       </div>

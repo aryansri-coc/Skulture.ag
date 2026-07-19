@@ -1004,7 +1004,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 <div className="py-6 text-center space-y-2">
                   <div className="w-12 h-12 rounded-full bg-green-500/10 text-green-500 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
                   <h4 className="font-bold text-sm text-green-400">Inquiry Sent Successfully</h4>
-                  <p className="text-xs text-muted-text">We have created a support thread. You can check replies in your dashboard.</p>
+                  <p className="text-xs text-muted-text">
+                    Your inquiry has been created. Please check your email <span className="font-bold text-primary-text">{supportFormData.email}</span> for replies.
+                  </p>
                 </div>
               ) : (
                 <form onSubmit={handleSupportSubmit} className="space-y-4 text-xs">

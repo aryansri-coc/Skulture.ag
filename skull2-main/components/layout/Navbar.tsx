@@ -366,7 +366,8 @@ export const Navbar = () => {
               <button
                 type="button"
                 data-filter-btn
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setIsFilterOpen(!isFilterOpen);
                   setIsSearchFocused(false);
                 }}
@@ -822,7 +823,8 @@ export const Navbar = () => {
               <button
                 type="button"
                 data-filter-btn
-                onClick={() => {
+                onClick={(e) => {
+                  e.stopPropagation();
                   setIsFilterOpen(!isFilterOpen);
                   setIsSearchFocused(false);
                 }}
