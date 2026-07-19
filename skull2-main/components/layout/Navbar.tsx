@@ -800,10 +800,10 @@ export const Navbar = () => {
         </div>
 
         {/* Mobile Search Bar Row */}
-        <div className={`md:hidden mt-3.5 transition-all duration-300 ease-in-out origin-top overflow-hidden ${
+        <div className={`md:hidden mt-3.5 transition-all duration-300 ease-in-out origin-top ${
           showMobileSearch 
-            ? 'max-h-96 opacity-100 mb-1' 
-            : 'max-h-0 opacity-0 pointer-events-none mt-0 mb-0 scale-y-95'
+            ? 'max-h-96 opacity-100 mb-1 overflow-visible' 
+            : 'max-h-0 opacity-0 pointer-events-none mt-0 mb-0 scale-y-95 overflow-hidden'
         }`}>
           <div className="relative w-full">
             <div className="flex items-center bg-secondary/85 backdrop-blur-md border border-border focus-within:border-primary/50 rounded-2xl overflow-hidden shadow-xl transition-all duration-300">
