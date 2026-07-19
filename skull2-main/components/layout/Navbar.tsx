@@ -969,6 +969,8 @@ export const Navbar = () => {
         </div>
       </div>
     </nav>
+    {/* Non-sticky spacer on mobile to offset the absolute search bar when at the top */}
+    <div className="md:hidden h-[72px] w-full bg-transparent pointer-events-none" />
     <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
   </> )
 }
