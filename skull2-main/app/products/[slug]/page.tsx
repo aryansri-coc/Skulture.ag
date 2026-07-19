@@ -8,7 +8,7 @@ import { useProductDetail, useProducts } from '@/hooks/useProducts'
 import React, { useState, useEffect, useMemo } from 'react'
 import { sanitizeProducts } from '@/lib/mockProducts'
 import { useSettings } from '@/context/SettingsContext'
-import { ShoppingCart, Star, Calendar, Heart, MessageSquare, X, ChevronLeft, ChevronRight, ShieldCheck, Truck, Sparkles } from 'lucide-react'
+import { ShoppingCart, Star, Calendar, Heart, MessageSquare, X, ChevronLeft, ChevronRight, ShieldCheck, Truck, Sparkles, Share2 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import api from '@/lib/api'
 import { ProductCard } from '@/components/products/ProductCard'
@@ -244,6 +244,31 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
       window.dispatchEvent(new Event('wishlist-updated'))
     }
   }
+
+  const handleShare = async () => {
+    if (!sanitizedProduct) return;
+    const shareData = {
+      title: sanitizedProduct.name || 'Skulture Product',
+      text: `Check out the ${sanitizedProduct.name} on Skulture!`,
+      url: window.location.href,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch (err) {
+        console.error('Error sharing:', err);
+      }
+    } else {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        setToastMessage('Product link copied to clipboard!');
+        setTimeout(() => setToastMessage(null), 3000);
+      } catch (err) {
+        console.error('Failed to copy text:', err);
+      }
+    }
+  };
 
   const { data: allProducts = [] } = useProducts()
 
@@ -520,17 +545,27 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 {/* Title & Wishlist */}
                 <div className="flex items-center justify-between gap-4 mt-4 mb-2">
                   <h1 className="heading-2 text-primary-text">{sanitizedProduct.name}</h1>
-                  <button
-                    type="button"
-                    onClick={toggleWishlist}
-                    className="p-2.5 border border-border text-primary-text rounded-full hover:bg-secondary smooth-transition cursor-pointer flex items-center justify-center"
-                    title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                  >
-                    <Heart
-                      className={`w-5 h-5 transition-colors ${isInWishlist ? 'fill-red-500 text-red-500' : 'text-secondary-text'
-                        }`}
-                    />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="p-2.5 border border-border text-primary-text rounded-full hover:bg-secondary smooth-transition cursor-pointer flex items-center justify-center"
+                      title="Share Product"
+                    >
+                      <Share2 className="w-5 h-5 text-secondary-text" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleWishlist}
+                      className="p-2.5 border border-border text-primary-text rounded-full hover:bg-secondary smooth-transition cursor-pointer flex items-center justify-center"
+                      title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
+                    >
+                      <Heart
+                        className={`w-5 h-5 transition-colors ${isInWishlist ? 'fill-red-500 text-red-500' : 'text-secondary-text'
+                          }`}
+                      />
+                    </button>
+                  </div>
                 </div>
 
                 {/* Rating below title */}
