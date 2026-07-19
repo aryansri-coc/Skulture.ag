@@ -80,7 +80,7 @@ export default function ContactPage() {
                   animate={{ opacity: 1 }}
                 >
                   <p className="text-green-400 text-sm">
-                    Thank you for your message. We&apos;ll get back to you soon.
+                    Thank you for your message. Your inquiry has been created. Please check your email for replies.
                   </p>
                 </motion.div>
               )}
