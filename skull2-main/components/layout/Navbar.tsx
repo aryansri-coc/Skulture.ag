@@ -74,10 +74,12 @@ export const Navbar = () => {
               .map((inq: any) => ({
                 id: `inquiry_${inq.id}`,
                 type: 'support',
-                title: 'Support Reply',
-                message: inq.messages?.[inq.messages.length - 1]?.message || `Update on: ${inq.subject}`,
+                title: inq.status === 'RESOLVED' ? 'Support Resolved' : 'Support Reply',
+                message: inq.status === 'RESOLVED'
+                  ? `Your inquiry regarding "${inq.subject}" has been marked as resolved.`
+                  : (inq.messages?.[inq.messages.length - 1]?.message || `Update on: ${inq.subject}`),
                 link: '/dashboard',
-                color: 'text-red-500',
+                color: inq.status === 'RESOLVED' ? 'text-green-500' : 'text-red-500',
                 updatedAt: inq.updatedAt,
                 markRead: () => {
                   api.get(`/inquiries/${inq.id}`).catch((err) => console.error('Failed to mark inquiry read:', err))
