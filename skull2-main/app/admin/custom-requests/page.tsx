@@ -330,14 +330,14 @@ export default function AdminCustomRequests() {
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => handleUpdateStatus(selectedRequest.id, 'REVIEWED')}
-                    disabled={selectedRequest.status === 'REVIEWED'}
+                    disabled={selectedRequest.status === 'REVIEWED' || ['ACCEPTED', 'COMPLETED', 'CANCELLED', 'REJECTED'].includes(selectedRequest.status)}
                     className="px-3.5 py-1.5 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 disabled:opacity-50 disabled:cursor-not-allowed rounded font-bold text-xs tracking-wider uppercase transition cursor-pointer"
                   >
                     Mark Under Review
                   </button>
                   <button
                     onClick={() => handleUpdateStatus(selectedRequest.id, 'REJECTED')}
-                    disabled={selectedRequest.status === 'REJECTED'}
+                    disabled={selectedRequest.status === 'REJECTED' || ['ACCEPTED', 'COMPLETED', 'CANCELLED'].includes(selectedRequest.status)}
                     className="px-3.5 py-1.5 bg-red-500/10 hover:bg-red-500/20 text-red-300 disabled:opacity-50 disabled:cursor-not-allowed rounded font-bold text-xs tracking-wider uppercase transition cursor-pointer"
                   >
                     Reject Project

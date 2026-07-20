@@ -270,6 +270,7 @@ export default function CustomRequestDetailPage({
                   isLoading={acceptMutation.isPending || rejectMutation.isPending || isPaying}
                   onAccept={handleAccept}
                   onReject={handleReject}
+                  requestStatus={request.status}
                 />
               </motion.div>
             </div>

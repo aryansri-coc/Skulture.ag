@@ -3,13 +3,14 @@
 import { motion } from 'framer-motion'
 import { Quotation } from '@/lib/types'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { CheckCircle2, Clock } from 'lucide-react'
+import { CheckCircle2, Clock, XCircle } from 'lucide-react'
 
 interface QuotationCardProps {
   quotation: Quotation | undefined
   isLoading?: boolean
   onAccept?: () => void
   onReject?: () => void
+  requestStatus?: string
 }
 
 export const QuotationCard = ({
@@ -17,6 +18,7 @@ export const QuotationCard = ({
   isLoading = false,
   onAccept,
   onReject,
+  requestStatus,
 }: QuotationCardProps) => {
   if (isLoading) {
     return (
@@ -48,6 +50,28 @@ export const QuotationCard = ({
     )
   }
 
+  const isRejected = quotation.status === 'REJECTED' || requestStatus === 'REJECTED'
+  const isAccepted = quotation.status === 'ACCEPTED' || requestStatus === 'ACCEPTED' || requestStatus === 'COMPLETED'
+  const isExpired = new Date() > new Date(quotation.validityDate)
+
+  let statusText = 'Ready for your decision'
+  let statusColor = 'text-green-500'
+  let StatusIcon = CheckCircle2
+
+  if (isAccepted) {
+    statusText = 'Accepted'
+    statusColor = 'text-green-500'
+    StatusIcon = CheckCircle2
+  } else if (isRejected) {
+    statusText = 'Rejected'
+    statusColor = 'text-red-500'
+    StatusIcon = XCircle
+  } else if (isExpired) {
+    statusText = 'Expired'
+    statusColor = 'text-gray-500'
+    StatusIcon = Clock
+  }
+
   return (
     <motion.div
       className="p-8 bg-gradient-to-br from-card to-secondary border-2 border-border rounded-xl space-y-8 relative overflow-hidden shadow-xl"
@@ -56,7 +80,7 @@ export const QuotationCard = ({
       transition={{ duration: 0.6 }}
     >
       {/* Accent line */}
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-primary to-transparent" />
+      <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${isRejected ? 'from-red-500' : isAccepted ? 'from-green-500' : 'from-primary'} to-transparent`} />
 
       <div>
         <p className="text-secondary-text text-xs font-bold uppercase tracking-wider mb-2">Your Quotation</p>
@@ -100,14 +124,14 @@ export const QuotationCard = ({
 
       {/* Status */}
       <div className="flex items-center gap-2">
-        <CheckCircle2 className="w-5 h-5 text-green-500" />
-        <p className="text-green-500 text-sm font-semibold">
-          {quotation.status === 'ACCEPTED' ? 'Accepted' : 'Ready for your decision'}
+        <StatusIcon className={`w-5 h-5 ${statusColor}`} />
+        <p className={`${statusColor} text-sm font-semibold`}>
+          {statusText}
         </p>
       </div>
 
       {/* Action Buttons */}
-      {quotation.status === 'PENDING' && (
+      {quotation.status === 'PENDING' && !isAccepted && !isRejected && !isExpired && (
         <div className="grid grid-cols-2 gap-3 pt-6 border-t border-border">
           <button
             onClick={onAccept}
