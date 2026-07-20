@@ -97,6 +97,7 @@ export const Navbar = () => {
             const orders = res.data.data
             const cachedStatuses = JSON.parse(localStorage.getItem('notification_orders') || '{}')
             const newStatuses: Record<string, string> = { ...cachedStatuses }
+            const readPending = JSON.parse(localStorage.getItem('notification_read_pending') || '[]')
             
             orders.forEach((order: any) => {
               const prevStatus = cachedStatuses[order.id]
@@ -117,6 +118,33 @@ export const Navbar = () => {
                 })
               }
               newStatuses[order.id] = order.status
+
+              // Check if 20% advance is pending for custom order
+              const isCustom = order.orderNumber?.startsWith('CR-')
+              if (isCustom && order.status === 'PENDING') {
+                const successfulPayments = order.payments?.filter((p: any) => p.status === 'success') || []
+                const hasPaidAdvance = successfulPayments.length > 0
+                
+                if (!hasPaidAdvance && !readPending.includes(order.id)) {
+                  orderNotifications.push({
+                    id: `order_adv_pending_${order.id}`,
+                    type: 'order_payment',
+                    title: `Advance Payment Pending`,
+                    message: `Please pay the 20% advance of ₹${((order.totalAmount || order.total) * 0.20).toFixed(2)} for Order #${order.orderNumber.slice(-6)}.`,
+                    link: `/orders/${order.id}`,
+                    color: 'text-amber-500 animate-pulse',
+                    updatedAt: order.createdAt,
+                    markRead: () => {
+                      const currentRead = JSON.parse(localStorage.getItem('notification_read_pending') || '[]')
+                      if (!currentRead.includes(order.id)) {
+                        currentRead.push(order.id)
+                        localStorage.setItem('notification_read_pending', JSON.stringify(currentRead))
+                      }
+                      window.dispatchEvent(new Event('notifications-updated'))
+                    }
+                  })
+                }
+              }
             })
             localStorage.setItem('notification_orders', JSON.stringify(newStatuses))
           }
@@ -220,6 +248,19 @@ export const Navbar = () => {
           reqStatuses[r.id] = r.status
         })
         localStorage.setItem('notification_requests', JSON.stringify(reqStatuses))
+      }
+
+      // Mark all pending advances as read too on mark all read
+      const pendingOrders = notifications.filter(notif => notif.type === 'order_payment')
+      if (pendingOrders.length > 0) {
+        const currentRead = JSON.parse(localStorage.getItem('notification_read_pending') || '[]')
+        pendingOrders.forEach(notif => {
+          const orderId = notif.id.replace('order_adv_pending_', '')
+          if (!currentRead.includes(orderId)) {
+            currentRead.push(orderId)
+          }
+        })
+        localStorage.setItem('notification_read_pending', JSON.stringify(currentRead))
       }
 
       window.dispatchEvent(new Event('notifications-updated'))

@@ -178,6 +178,31 @@ export class QuotationService {
     const projectTitle = getRequestTitle(customRequest);
 
     return prisma.$transaction(async (tx) => {
+      // Check if a pending order already exists for this custom request to avoid duplicates
+      const existingOrder = await tx.order.findFirst({
+        where: {
+          userId: customRequest.userId,
+          status: OrderStatus.PENDING,
+          paymentStatus: PaymentStatus.PENDING,
+          items: {
+            some: {
+              product: {
+                slug: {
+                  startsWith: `custom-project-${customRequest.id}-`
+                }
+              }
+            }
+          }
+        },
+        include: {
+          items: true,
+        },
+      });
+
+      if (existingOrder) {
+        return existingOrder;
+      }
+
       let category = await tx.category.findUnique({
         where: { slug: 'custom-orders' },
       });

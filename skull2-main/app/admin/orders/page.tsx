@@ -410,11 +410,18 @@ export default function AdminOrders() {
                         <td className="px-6 py-4 text-muted-text">{formatDate(order.createdAt)}</td>
                         <td className="px-6 py-4 font-bold text-primary-text">
                           {formatCurrency(order.totalAmount || order.total)}
-                          {order.orderNumber?.startsWith('CR-') && (
-                            <div className="text-[9px] text-amber-500 font-medium mt-0.5">
-                              20% Adv: {formatCurrency((order.totalAmount || order.total) * 0.20)} Paid
-                            </div>
-                          )}
+                          {order.orderNumber?.startsWith('CR-') && (() => {
+                            const advanceAmountVal = Math.round((order.totalAmount || order.total || 0) * 0.20);
+                            const successfulPayments = order.payments?.filter((p: any) => p.status === 'success') || [];
+                            const isAdvPaid = successfulPayments.some(
+                              (p: any) => Math.round(p.amount) === advanceAmountVal
+                            ) || order.status !== 'PENDING';
+                            return (
+                              <div className={`text-[9px] font-medium mt-0.5 ${isAdvPaid ? 'text-green-500' : 'text-amber-500'}`}>
+                                20% Adv: {formatCurrency(advanceAmountVal)} {isAdvPaid ? 'Paid' : 'Pending'}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="px-6 py-4 font-medium">
                           <div className="flex flex-col gap-1">

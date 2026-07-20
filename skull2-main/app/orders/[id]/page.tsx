@@ -610,6 +610,10 @@ export default function OrderDetailPage() {
   const grandTotalVal = order.totalAmount || (subtotalVal + shippingVal + platformFeeVal + gstVal - discountVal)
 
   const successfulPayments = (order as any)?.payments?.filter((p: any) => p.status === 'success') || []
+  const isAdvancePaid = order.orderNumber?.startsWith('CR-') && (
+    successfulPayments.some((p: any) => Math.round(p.amount) === Math.round(grandTotalVal * 0.20)) || 
+    order.status !== 'PENDING'
+  )
   let totalPaid = successfulPayments.reduce((sum: number, p: any) => sum + p.amount, 0)
   if (order.orderNumber?.startsWith('CR-') && order.status !== 'PENDING') {
     const hasAdvance = successfulPayments.some((p: any) => p.amount === grandTotalVal * 0.20)
@@ -1448,14 +1452,29 @@ export default function OrderDetailPage() {
 
                 {order.orderNumber?.startsWith('CR-') && !isFullyPaid && (
                   <>
-                    <div className="flex justify-between text-secondary-text font-sans pt-2 border-t border-border/20">
-                      <span>20% Advance Paid (Online)</span>
-                      <span className="font-semibold text-green-500">-{formatCurrency(grandTotalVal * 0.20)}</span>
-                    </div>
-                    <div className="flex justify-between text-sm font-bold text-amber-500 font-sans">
-                      <span>Remaining Balance</span>
-                      <span>{formatCurrency(remainingPayable)}</span>
-                    </div>
+                    {isAdvancePaid ? (
+                      <>
+                        <div className="flex justify-between text-secondary-text font-sans pt-2 border-t border-border/20">
+                          <span>20% Advance Paid (Online)</span>
+                          <span className="font-semibold text-green-500">-{formatCurrency(grandTotalVal * 0.20)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-bold text-amber-500 font-sans">
+                          <span>Remaining Balance</span>
+                          <span>{formatCurrency(remainingPayable)}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="flex justify-between text-secondary-text font-sans pt-2 border-t border-border/20">
+                          <span>20% Advance Pending (Online)</span>
+                          <span className="font-semibold text-amber-500">{formatCurrency(grandTotalVal * 0.20)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-bold text-amber-500 font-sans">
+                          <span>Total Order Value</span>
+                          <span>{formatCurrency(grandTotalVal)}</span>
+                        </div>
+                      </>
+                    )}
                   </>
                 )}
               </div>
@@ -1501,7 +1520,12 @@ export default function OrderDetailPage() {
                         <span>Processing...</span>
                       </>
                     ) : (
-                      <span>Pay Remaining Balance ({formatCurrency(remainingPayable)})</span>
+                      <span>
+                        {isAdvancePaid 
+                          ? `Pay Remaining Balance (${formatCurrency(remainingPayable)})`
+                          : `Pay 20% Advance (${formatCurrency(grandTotalVal * 0.20)})`
+                        }
+                      </span>
                     )}
                   </Button>
                 )}
