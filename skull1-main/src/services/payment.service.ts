@@ -375,6 +375,9 @@ export class PaymentService {
           }
         });
 
+        // Award stamp if this payment update makes it eligible
+        await orderRepository.awardStampIfEligible(tx, payment.orderId);
+
         logger.info(`Webhook payment success - Order ID: ${payment.orderId}, Razorpay Order: ${razorpayOrderId}, Payment ID: ${razorpayPaymentId}`);
 
         // Send order confirmation email

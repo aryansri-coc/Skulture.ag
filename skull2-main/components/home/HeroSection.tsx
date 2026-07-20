@@ -218,7 +218,7 @@ export const HeroSection = () => {
               className="text-secondary-text text-base sm:text-lg md:text-xl leading-relaxed max-w-xl"
               variants={itemVariants}
             >
-              Discover unique collectibles, custom designs, engineering models, miniatures, desk accessories, home décor, and personalized creations.
+              Explore a collection of custom art, unique collectibles, home decor, and personalized gifts made just for you.
             </motion.p>
 
             {/* Action Buttons */}

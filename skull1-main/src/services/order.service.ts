@@ -487,6 +487,9 @@ export class OrderService {
             : `Order status updated to ${status}`),
         },
       });
+
+      // Award stamp if this status update makes it eligible
+      await orderRepository.awardStampIfEligible(tx, orderId);
     });
 
     const refreshed = await orderRepository.findById(orderId);
@@ -579,6 +582,9 @@ export class OrderService {
           notes: 'Payment manually verified & order confirmed by Administrator.'
         }
       });
+
+      // Award stamp if this payment verification makes it eligible
+      await orderRepository.awardStampIfEligible(tx, orderId);
 
       return ord;
     });
