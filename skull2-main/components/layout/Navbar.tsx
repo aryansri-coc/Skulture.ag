@@ -191,6 +191,26 @@ export const Navbar = () => {
 
         // Combine and sort by updatedAt descending
         const combined = [...unreadInquiries, ...orderNotifications, ...requestNotifications]
+
+        // Check for Loyalty Discount
+        if (user && user.loyaltyDiscountSet && user.loyaltyDiscountValue > 0) {
+          const isRead = localStorage.getItem(`loyalty_discount_read_${user.loyaltyDiscountValue}`) === 'true'
+          if (!isRead) {
+            combined.push({
+              id: `loyalty_discount_${user.loyaltyDiscountValue}`,
+              type: 'loyalty',
+              title: 'Congratulations! 🎉',
+              message: `You have received a loyalty discount of ${user.loyaltyDiscountValue}% off! Click to check it out.`,
+              link: '/checkout',
+              color: 'text-yellow-500 font-bold',
+              updatedAt: new Date().toISOString(),
+              markRead: () => {
+                localStorage.setItem(`loyalty_discount_read_${user.loyaltyDiscountValue}`, 'true')
+              }
+            })
+          }
+        }
+
         combined.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())
         setNotifications(combined)
 
@@ -262,6 +282,13 @@ export const Navbar = () => {
         })
         localStorage.setItem('notification_read_pending', JSON.stringify(currentRead))
       }
+
+      // Mark all loyalty notifications read on mark all read
+      const loyaltyNotifs = notifications.filter(notif => notif.type === 'loyalty')
+      loyaltyNotifs.forEach(notif => {
+        const val = notif.id.replace('loyalty_discount_', '')
+        localStorage.setItem(`loyalty_discount_read_${val}`, 'true')
+      })
 
       window.dispatchEvent(new Event('notifications-updated'))
     } catch (e) {
