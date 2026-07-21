@@ -100,14 +100,30 @@ export async function sendOtpEmail(to: string, name: string, otp: string): Promi
   }
 }
 
-export async function sendOrderConfirmationEmail(
-  to: string,
-  name: string,
-  orderNumber: string,
-  totalAmount: number
-): Promise<void> {
-  const subject = `Order Confirmed #${orderNumber} - Skulture`;
-  const htmlContent = `
+function renderOrderEmailLayout({
+  title,
+  subtitle,
+  name,
+  badgeIcon,
+  badgeBg,
+  badgeBorder,
+  badgeColor,
+  detailsHtml,
+  ctaText = 'Track Your Order',
+  ctaUrl = 'https://skulture.in/account',
+}: {
+  title: string;
+  subtitle: string;
+  name: string;
+  badgeIcon: string;
+  badgeBg: string;
+  badgeBorder: string;
+  badgeColor: string;
+  detailsHtml: string;
+  ctaText?: string;
+  ctaUrl?: string;
+}) {
+  return `
     <div style="background-color: #f4f5f7; padding: 40px 15px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; line-height: 1.6;">
       <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;">
         
@@ -119,43 +135,32 @@ export async function sendOrderConfirmationEmail(
 
         <!-- Main Content Body -->
         <div style="padding: 32px 28px;">
-          <!-- Success Badge & Heading -->
+          <!-- Badge & Heading -->
           <div style="text-align: center; margin-bottom: 24px;">
-            <div style="display: inline-block; width: 56px; height: 56px; background-color: #ecfdf5; border-radius: 50%; border: 2px solid #10b981; line-height: 52px; margin-bottom: 12px;">
-              <span style="color: #10b981; font-size: 26px; font-weight: bold;">✓</span>
+            <div style="display: inline-block; width: 56px; height: 56px; background-color: ${badgeBg}; border-radius: 50%; border: 2px solid ${badgeBorder}; line-height: 52px; margin-bottom: 12px;">
+              <span style="color: ${badgeColor}; font-size: 26px; font-weight: bold;">${badgeIcon}</span>
             </div>
-            <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Order Confirmed!</h2>
-            <p style="margin: 6px 0 0 0; font-size: 14px; color: #64748b;">Thank you for your purchase. We've received your order and are preparing it for 3D printing & dispatch.</p>
+            <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">${title}</h2>
+            <p style="margin: 6px 0 0 0; font-size: 14px; color: #64748b;">${subtitle}</p>
           </div>
 
           <p style="font-size: 15px; color: #334155; margin-bottom: 20px;">Hi <strong>${name}</strong>,</p>
 
-          <!-- Order Details Card -->
+          <!-- Details Card -->
           <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 28px;">
             <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
-              <tr>
-                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
-                <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Total Amount:</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 800; color: #ef4444; font-size: 16px;">₹${totalAmount.toFixed(2)}</td>
-              </tr>
-              <tr>
-                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order Status:</td>
-                <td style="padding: 8px 0; text-align: right;">
-                  <span style="background-color: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Confirmed</span>
-                </td>
-              </tr>
+              ${detailsHtml}
             </table>
           </div>
 
+          ${ctaText && ctaUrl ? `
           <!-- Action CTA Button -->
           <div style="text-align: center; margin-bottom: 32px;">
-            <a href="https://skulture.in/account" style="background-color: #ef4444; color: #ffffff; font-size: 14px; font-weight: 700; padding: 14px 32px; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);">
-              Track Your Order
+            <a href="${ctaUrl}" style="background-color: #ef4444; color: #ffffff; font-size: 14px; font-weight: 700; padding: 14px 32px; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);">
+              ${ctaText}
             </a>
           </div>
+          ` : ''}
 
           <!-- Support Notice -->
           <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center;">
@@ -167,30 +172,25 @@ export async function sendOrderConfirmationEmail(
 
         <!-- Footer -->
         <div style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8;">
-          <p style="margin: 0 0 6px 0; font-weight: 600; color: #64748b;">Thank you for choosing Skulture!</p>
-          <p style="margin: 0;">© ${new Date().getFullYear()} Skulture. All rights reserved.</p>
+          <p style="margin: 0 0 4px 0; font-weight: 600; color: #64748b;">Thank you for choosing Skulture!</p>
+          <p style="margin: 0 0 6px 0;">© ${new Date().getFullYear()} Skulture. All rights reserved.</p>
+          <p style="margin: 6px 0 0 0; font-size: 11px; color: #94a3b8; font-style: italic;">This is an auto-generated email, please do not reply to this email.</p>
         </div>
 
       </div>
     </div>
   `;
+}
 
+async function sendEmailCore(to: string, subject: string, htmlContent: string, fromAddress = env.EMAIL_FROM_NOREPLY): Promise<void> {
   try {
-    const fromAddress = env.EMAIL_FROM_NOREPLY;
-    // 1. Try sending via SMTP if configured
     if (transporter) {
       const from = env.SMTP_FROM_EMAIL || env.SMTP_USER || fromAddress;
-      await transporter.sendMail({
-        from,
-        to,
-        subject,
-        html: htmlContent,
-      });
-      logger.info(`Order confirmation email successfully sent via SMTP to ${to} from ${from} for Order #${orderNumber}.`);
+      await transporter.sendMail({ from, to, subject, html: htmlContent });
+      logger.info(`Email successfully sent via SMTP to ${to} [${subject}].`);
       return;
     }
 
-    // 2. Try sending via Resend if configured
     if (resend) {
       const { data, error } = await resend.emails.send({
         from: fromAddress,
@@ -198,44 +198,214 @@ export async function sendOrderConfirmationEmail(
         subject,
         html: htmlContent,
       });
-
-      if (error) {
-        logger.error(`Resend API returned error for order confirmation email to ${to}:`, error);
-        throw new Error(error.message);
-      }
-
-      logger.info(`Order confirmation email successfully sent via Resend.`, {
-        to,
-        from: fromAddress,
-        emailId: data?.id,
-        orderNumber,
-      });
+      if (error) throw new Error(error.message);
+      logger.info(`Email successfully sent via Resend to ${to}.`, { emailId: data?.id, subject });
       return;
     }
 
-    // 3. Mock Fallback (if neither is configured)
     if (env.NODE_ENV === 'development') {
-      logger.warn(`[MAIL MOCK] Neither SMTP nor Resend API key is configured. Order confirmation code for ${to} (${name}): #${orderNumber}, total: ₹${totalAmount}`);
-      console.log(`\n==================================================`);
-      console.log(`[ORDER CONFIRMATION EMAIL] for ${to}:`);
-      console.log(`Order: #${orderNumber}`);
-      console.log(`Total: ₹${totalAmount}`);
-      console.log(`==================================================\n`);
-    } else {
-      logger.warn(`[MAIL MOCK] Neither SMTP nor Resend API key is configured. Order confirmation suppressed in production logs.`);
+      logger.warn(`[MAIL MOCK] Email to ${to}: "${subject}"`);
+      console.log(`\n==================================================\n[EMAIL MOCK] To: ${to} | Subject: ${subject}\n==================================================\n`);
     }
   } catch (err: any) {
-    logger.error(`Failed to send order confirmation email to ${to} for Order #${orderNumber} (from: ${env.EMAIL_FROM_NOREPLY}):`, err);
-    if (env.NODE_ENV === 'development') {
-      console.log(`\n==================================================`);
-      console.log(`[ORDER CONFIRMATION FALLBACK] for ${to} (due to error: ${err.message}):`);
-      console.log(`Order: #${orderNumber}`);
-      console.log(`Total: ₹${totalAmount}`);
-      console.log(`==================================================\n`);
-    } else {
-      throw err;
-    }
+    logger.error(`Failed to send email to ${to} ("${subject}"):`, err);
   }
+}
+
+export async function sendOrderConfirmationEmail(
+  to: string,
+  name: string,
+  orderNumber: string,
+  totalAmount: number
+): Promise<void> {
+  const subject = `Order Confirmed #${orderNumber} - Skulture`;
+  const htmlContent = renderOrderEmailLayout({
+    title: 'Order Confirmed!',
+    subtitle: "Thank you for your purchase. We've received your order and are preparing it for 3D printing & dispatch.",
+    name,
+    badgeIcon: '✓',
+    badgeBg: '#ecfdf5',
+    badgeBorder: '#10b981',
+    badgeColor: '#10b981',
+    detailsHtml: `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Total Amount:</td>
+        <td style="padding: 8px 0; text-align: right; font-weight: 800; color: #ef4444; font-size: 16px;">₹${totalAmount.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order Status:</td>
+        <td style="padding: 8px 0; text-align: right;">
+          <span style="background-color: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Confirmed</span>
+        </td>
+      </tr>
+    `,
+  });
+
+  await sendEmailCore(to, subject, htmlContent);
+}
+
+export async function sendOrderShippedEmail(
+  to: string,
+  name: string,
+  orderNumber: string,
+  carrier?: string,
+  trackingId?: string,
+  trackingUrl?: string
+): Promise<void> {
+  const subject = `Your Order #${orderNumber} Has Shipped! - Skulture`;
+  const htmlContent = renderOrderEmailLayout({
+    title: 'Order Shipped!',
+    subtitle: `Great news! Your order #${orderNumber} is on its way.`,
+    name,
+    badgeIcon: '📦',
+    badgeBg: '#eff6ff',
+    badgeBorder: '#3b82f6',
+    badgeColor: '#3b82f6',
+    ctaText: 'Track Shipment',
+    ctaUrl: trackingUrl || 'https://skulture.in/account',
+    detailsHtml: `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Courier Partner:</td>
+        <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">${carrier || 'India Post'}</td>
+      </tr>
+      ${trackingId ? `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Tracking Code:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #ef4444; font-size: 14px;">${trackingId}</td>
+      </tr>
+      ` : ''}
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Status:</td>
+        <td style="padding: 8px 0; text-align: right;">
+          <span style="background-color: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Shipped</span>
+        </td>
+      </tr>
+    `,
+  });
+
+  await sendEmailCore(to, subject, htmlContent);
+}
+
+export async function sendOrderDeliveredEmail(
+  to: string,
+  name: string,
+  orderNumber: string
+): Promise<void> {
+  const subject = `Order Delivered #${orderNumber} - Skulture`;
+  const htmlContent = renderOrderEmailLayout({
+    title: 'Order Delivered!',
+    subtitle: `Your package for order #${orderNumber} has been delivered successfully. We hope you enjoy your 3D printed products!`,
+    name,
+    badgeIcon: '🎉',
+    badgeBg: '#ecfdf5',
+    badgeBorder: '#10b981',
+    badgeColor: '#10b981',
+    ctaText: 'View Order',
+    ctaUrl: 'https://skulture.in/account',
+    detailsHtml: `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Delivery Status:</td>
+        <td style="padding: 8px 0; text-align: right;">
+          <span style="background-color: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Delivered</span>
+        </td>
+      </tr>
+    `,
+  });
+
+  await sendEmailCore(to, subject, htmlContent);
+}
+
+export async function sendOrderReturnApprovedEmail(
+  to: string,
+  name: string,
+  orderNumber: string
+): Promise<void> {
+  const subject = `Return Request Approved #${orderNumber} - Skulture`;
+  const htmlContent = renderOrderEmailLayout({
+    title: 'Return Approved!',
+    subtitle: `Your return request for order #${orderNumber} has been approved by the Skulture team.`,
+    name,
+    badgeIcon: '↩️',
+    badgeBg: '#fffbeb',
+    badgeBorder: '#f59e0b',
+    badgeColor: '#d97706',
+    ctaText: 'View Order Details',
+    ctaUrl: 'https://skulture.in/account',
+    detailsHtml: `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Return Status:</td>
+        <td style="padding: 8px 0; text-align: right;">
+          <span style="background-color: #fef3c7; color: #b45309; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Return Approved</span>
+        </td>
+      </tr>
+    `,
+  });
+
+  await sendEmailCore(to, subject, htmlContent);
+}
+
+export async function sendOrderReturnedEmail(
+  to: string,
+  name: string,
+  orderNumber: string,
+  totalAmount: number,
+  paymentMethod?: string,
+  returnUpiId?: string
+): Promise<void> {
+  const subject = `Return Completed & Refund Processed #${orderNumber} - Skulture`;
+  const refundDetail = paymentMethod === 'COD' 
+    ? `Refund to UPI: ${returnUpiId || 'Provided UPI ID'}` 
+    : 'Refunded via Razorpay to Original Payment Source';
+
+  const htmlContent = renderOrderEmailLayout({
+    title: 'Return & Refund Completed!',
+    subtitle: `Your return for order #${orderNumber} is complete. Your refund of ₹${totalAmount.toFixed(2)} has been processed.`,
+    name,
+    badgeIcon: '💳',
+    badgeBg: '#ecfdf5',
+    badgeBorder: '#10b981',
+    badgeColor: '#10b981',
+    ctaText: 'View Dashboard',
+    ctaUrl: 'https://skulture.in/account',
+    detailsHtml: `
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+        <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Refund Amount:</td>
+        <td style="padding: 8px 0; text-align: right; font-weight: 800; color: #10b981; font-size: 16px;">₹${totalAmount.toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Refund Destination:</td>
+        <td style="padding: 8px 0; text-align: right; font-weight: 600; color: #0f172a; font-size: 12px;">${refundDetail}</td>
+      </tr>
+      <tr>
+        <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Status:</td>
+        <td style="padding: 8px 0; text-align: right;">
+          <span style="background-color: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Returned & Refunded</span>
+        </td>
+      </tr>
+    `,
+  });
+
+  await sendEmailCore(to, subject, htmlContent);
 }
 
 export async function sendPasswordResetOtpEmail(to: string, name: string, otp: string): Promise<void> {

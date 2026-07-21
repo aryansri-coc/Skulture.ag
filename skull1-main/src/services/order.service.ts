@@ -5,7 +5,13 @@ import { OrderResponseDTO, formatOrderResponse } from '../dto/order.dto';
 import { AppError } from '../middlewares/error.middleware';
 import { OrderStatus, PaymentStatus } from '@prisma/client';
 import { prisma } from '../config/database';
-import { sendOrderConfirmationEmail } from '../utils/mail';
+import {
+  sendOrderConfirmationEmail,
+  sendOrderShippedEmail,
+  sendOrderDeliveredEmail,
+  sendOrderReturnApprovedEmail,
+  sendOrderReturnedEmail
+} from '../utils/mail';
 import logger from '../utils/logger';
 import { generateOrderNumber } from '../utils/generateOrderNumber';
 import { razorpay } from '../config/razorpay';
@@ -493,6 +499,30 @@ export class OrderService {
     });
 
     const refreshed = await orderRepository.findById(orderId);
+
+    // Trigger status update email notifications
+    if (refreshed && refreshed.user?.email) {
+      const uEmail = refreshed.user.email;
+      const uName = refreshed.user.name || 'Customer';
+      const oNum = refreshed.orderNumber;
+
+      try {
+        if (status === OrderStatus.CONFIRMED) {
+          sendOrderConfirmationEmail(uEmail, uName, oNum, refreshed.totalAmount).catch(e => logger.error('Order confirmed email failed:', e));
+        } else if (status === OrderStatus.SHIPPED) {
+          sendOrderShippedEmail(uEmail, uName, oNum, refreshed.carrier || undefined, refreshed.trackingId || undefined, refreshed.trackingUrl || undefined).catch(e => logger.error('Order shipped email failed:', e));
+        } else if (status === OrderStatus.DELIVERED) {
+          sendOrderDeliveredEmail(uEmail, uName, oNum).catch(e => logger.error('Order delivered email failed:', e));
+        } else if (status === OrderStatus.RETURN_APPROVED) {
+          sendOrderReturnApprovedEmail(uEmail, uName, oNum).catch(e => logger.error('Order return approved email failed:', e));
+        } else if (status === OrderStatus.RETURNED) {
+          sendOrderReturnedEmail(uEmail, uName, oNum, refreshed.totalAmount, refreshed.paymentMethod, refreshed.returnUpiId || undefined).catch(e => logger.error('Order returned email failed:', e));
+        }
+      } catch (mailErr) {
+        logger.error(`Error sending email for status ${status}:`, mailErr);
+      }
+    }
+
     return formatOrderResponse(refreshed!);
   }
 
@@ -507,6 +537,18 @@ export class OrderService {
 
     await orderRepository.updateShippingDetails(orderId, data);
     const refreshed = await orderRepository.findById(orderId);
+
+    if (refreshed && refreshed.user?.email && refreshed.status === OrderStatus.SHIPPED) {
+      sendOrderShippedEmail(
+        refreshed.user.email,
+        refreshed.user.name || 'Customer',
+        refreshed.orderNumber,
+        refreshed.carrier || undefined,
+        refreshed.trackingId || undefined,
+        refreshed.trackingUrl || undefined
+      ).catch(e => logger.error('Order shipped email failed on shipping update:', e));
+    }
+
     return formatOrderResponse(refreshed!);
   }
 
