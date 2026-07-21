@@ -108,20 +108,70 @@ export async function sendOrderConfirmationEmail(
 ): Promise<void> {
   const subject = `Order Confirmed #${orderNumber} - Skulture`;
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px;">
-      <h2 style="color: #333333; text-align: center;">Order Confirmed!</h2>
-      <p style="font-size: 16px; color: #555555;">Hi ${name},</p>
-      <p style="font-size: 16px; color: #555555;">Thank you for your purchase. We are pleased to confirm your order has been received and is being processed.</p>
-      
-      <div style="background-color: #f9f9f9; padding: 15px; border-radius: 5px; margin: 20px 0; border: 1px solid #eeeeee;">
-        <p style="margin: 5px 0; font-size: 14px; color: #333333;"><strong>Order Number:</strong> #${orderNumber}</p>
-        <p style="margin: 5px 0; font-size: 14px; color: #333333;"><strong>Total Amount:</strong> ₹${totalAmount.toFixed(2)}</p>
-        <p style="margin: 5px 0; font-size: 14px; color: #333333;"><strong>Status:</strong> Confirmed</p>
+    <div style="background-color: #f4f5f7; padding: 40px 15px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+      <div style="max-width: 580px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid #e5e7eb;">
+        
+        <!-- Header Banner -->
+        <div style="background: #0f172a; padding: 32px 24px; text-align: center; border-bottom: 3px solid #ef4444;">
+          <h1 style="color: #ffffff; margin: 0; font-size: 26px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;">SKULTURE</h1>
+          <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0; font-weight: 500;">PREMIUM 3D PRINTING & CREATIVE MODELS</p>
+        </div>
+
+        <!-- Main Content Body -->
+        <div style="padding: 32px 28px;">
+          <!-- Success Badge & Heading -->
+          <div style="text-align: center; margin-bottom: 24px;">
+            <div style="display: inline-block; width: 56px; height: 56px; background-color: #ecfdf5; border-radius: 50%; border: 2px solid #10b981; line-height: 52px; margin-bottom: 12px;">
+              <span style="color: #10b981; font-size: 26px; font-weight: bold;">✓</span>
+            </div>
+            <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #0f172a;">Order Confirmed!</h2>
+            <p style="margin: 6px 0 0 0; font-size: 14px; color: #64748b;">Thank you for your purchase. We've received your order and are preparing it for 3D printing & dispatch.</p>
+          </div>
+
+          <p style="font-size: 15px; color: #334155; margin-bottom: 20px;">Hi <strong>${name}</strong>,</p>
+
+          <!-- Order Details Card -->
+          <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin-bottom: 28px;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <tr>
+                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
+                <td style="padding: 8px 0; text-align: right; font-family: monospace; font-weight: 700; color: #0f172a; font-size: 15px;">#${orderNumber}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Total Amount:</td>
+                <td style="padding: 8px 0; text-align: right; font-weight: 800; color: #ef4444; font-size: 16px;">₹${totalAmount.toFixed(2)}</td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order Status:</td>
+                <td style="padding: 8px 0; text-align: right;">
+                  <span style="background-color: #dbeafe; color: #1d4ed8; font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Confirmed</span>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Action CTA Button -->
+          <div style="text-align: center; margin-bottom: 32px;">
+            <a href="https://skulture.in/account" style="background-color: #ef4444; color: #ffffff; font-size: 14px; font-weight: 700; padding: 14px 32px; border-radius: 8px; text-decoration: none; display: inline-block; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);">
+              Track Your Order
+            </a>
+          </div>
+
+          <!-- Support Notice -->
+          <div style="border-top: 1px solid #f1f5f9; padding-top: 20px; text-align: center;">
+            <p style="font-size: 13px; color: #64748b; margin: 0;">
+              Have questions about your order? Reach out to our support team anytime at <a href="mailto:support@skulture.in" style="color: #ef4444; text-decoration: none; font-weight: 600;">support@skulture.in</a>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #e2e8f0; font-size: 12px; color: #94a3b8;">
+          <p style="margin: 0 0 6px 0; font-weight: 600; color: #64748b;">Thank you for choosing Skulture!</p>
+          <p style="margin: 0;">© ${new Date().getFullYear()} Skulture. All rights reserved.</p>
+        </div>
+
       </div>
-      
-      <p style="font-size: 14px; color: #555555;">You can track your order status on your Skulture dashboard.</p>
-      <hr style="border: none; border-top: 1px solid #eeeeee; margin: 20px 0;" />
-      <p style="font-size: 12px; color: #999999; text-align: center;">Thank you for choosing Skulture!</p>
     </div>
   `;
 
