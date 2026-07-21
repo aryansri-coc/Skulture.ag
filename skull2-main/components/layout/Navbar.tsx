@@ -193,7 +193,7 @@ export const Navbar = () => {
         const combined = [...unreadInquiries, ...orderNotifications, ...requestNotifications]
 
         // Check for Loyalty Discount
-        if (user && user.loyaltyDiscountSet && user.loyaltyDiscountValue > 0) {
+        if (user && user.loyaltyDiscountSet && (user.loyaltyDiscountValue ?? 0) > 0) {
           const isRead = localStorage.getItem(`loyalty_discount_read_${user.loyaltyDiscountValue}`) === 'true'
           if (!isRead) {
             combined.push({
