@@ -110,7 +110,7 @@ function renderOrderEmailLayout({
   badgeColor,
   detailsHtml,
   ctaText = 'Track Your Order',
-  ctaUrl = 'https://skulture.in/account',
+  ctaUrl = 'https://skulture.in/orders',
 }: {
   title: string;
   subtitle: string;
@@ -266,7 +266,7 @@ export async function sendOrderShippedEmail(
     badgeBorder: '#3b82f6',
     badgeColor: '#3b82f6',
     ctaText: 'Track Shipment',
-    ctaUrl: trackingUrl || 'https://skulture.in/account',
+    ctaUrl: trackingUrl || 'https://skulture.in/orders',
     detailsHtml: `
       <tr>
         <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
@@ -309,7 +309,7 @@ export async function sendOrderDeliveredEmail(
     badgeBorder: '#10b981',
     badgeColor: '#10b981',
     ctaText: 'View Order',
-    ctaUrl: 'https://skulture.in/account',
+    ctaUrl: 'https://skulture.in/orders',
     detailsHtml: `
       <tr>
         <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
@@ -342,7 +342,7 @@ export async function sendOrderReturnApprovedEmail(
     badgeBorder: '#f59e0b',
     badgeColor: '#d97706',
     ctaText: 'View Order Details',
-    ctaUrl: 'https://skulture.in/account',
+    ctaUrl: 'https://skulture.in/orders',
     detailsHtml: `
       <tr>
         <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
@@ -382,7 +382,7 @@ export async function sendOrderReturnedEmail(
     badgeBorder: '#10b981',
     badgeColor: '#10b981',
     ctaText: 'View Dashboard',
-    ctaUrl: 'https://skulture.in/account',
+    ctaUrl: 'https://skulture.in/orders',
     detailsHtml: `
       <tr>
         <td style="padding: 8px 0; color: #64748b; font-weight: 500;">Order ID:</td>
