@@ -2,9 +2,9 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { AdminLayout } from '@/components/admin/AdminLayout'
-import { useAdminDashboardStats, useAdminOrders, useAdminMonitoringStats, useAdminActivityLogs } from '@/hooks/useAdmin'
+import { useAdminDashboardStats, useAdminOrders, useAdminMonitoringStats, useAdminActivityLogs, useAdminNotifications } from '@/hooks/useAdmin'
 import { formatCurrency, formatDate } from '@/lib/utils'
-import { Loader2, TrendingUp, ShoppingBag, Users, HelpCircle, Activity, Server, AlertTriangle, ShieldCheck, Database, Mail, CreditCard, AlertCircle, Star } from 'lucide-react'
+import { Loader2, TrendingUp, ShoppingBag, Users, HelpCircle, Activity, Server, AlertTriangle, ShieldCheck, Database, Mail, CreditCard, AlertCircle, Star, RotateCcw, Sparkles, ArrowRight, Bell } from 'lucide-react'
 import { useState, useEffect } from 'react'
 
 export default function AdminDashboard() {
@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   const { data: ordersData, isLoading: isOrdersLoading } = useAdminOrders({ limit: 50 })
   const { data: healthStats, isLoading: isHealthLoading } = useAdminMonitoringStats()
   const { data: activityData } = useAdminActivityLogs(1, 5)
+  const { data: adminNotifications = [] } = useAdminNotifications()
 
   const logs = activityData || []
   
@@ -133,6 +134,119 @@ export default function AdminDashboard() {
             )
           })}
         </motion.div>
+
+        {/* Action Required Banner Hub */}
+        {adminNotifications.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="p-6 rounded-2xl bg-gradient-to-r from-neutral-900 via-neutral-900/90 to-amber-950/30 border border-amber-500/20 shadow-xl space-y-4"
+          >
+            <div className="flex items-center justify-between border-b border-neutral-800/80 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400">
+                  <Bell className="w-5 h-5 animate-pulse" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                    Action Required <span className="bg-amber-500/20 text-amber-300 font-mono text-xs px-2 py-0.5 rounded-full border border-amber-500/30">{adminNotifications.length} Pending</span>
+                  </h3>
+                  <p className="text-xs text-neutral-400">Items requiring immediate admin attention or customer payouts</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Return Requests Alert Card */}
+              <a
+                href="/admin/orders"
+                className={`p-4 rounded-xl border transition-all cursor-pointer block ${
+                  adminNotifications.filter(n => n.type === 'RETURN').length > 0
+                    ? 'bg-amber-500/10 border-amber-500/30 hover:border-amber-500/60'
+                    : 'bg-neutral-900/40 border-neutral-800 opacity-60'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Return Requests</span>
+                  <RotateCcw className="w-4 h-4 text-amber-400" />
+                </div>
+                <div className="text-2xl font-extrabold font-mono text-white mb-1">
+                  {adminNotifications.filter(n => n.type === 'RETURN').length}
+                </div>
+                <p className="text-[11px] text-neutral-400 flex items-center justify-between">
+                  <span>{adminNotifications.filter(n => n.type === 'RETURN').length > 0 ? 'Pending refund / approval' : 'All returns settled'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
+                </p>
+              </a>
+
+              {/* Pending Orders Alert Card */}
+              <a
+                href="/admin/orders"
+                className={`p-4 rounded-xl border transition-all cursor-pointer block ${
+                  adminNotifications.filter(n => n.type === 'ORDER').length > 0
+                    ? 'bg-blue-500/10 border-blue-500/30 hover:border-blue-500/60'
+                    : 'bg-neutral-900/40 border-neutral-800 opacity-60'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] uppercase font-bold text-blue-400 tracking-wider">Pending Fulfillment</span>
+                  <ShoppingBag className="w-4 h-4 text-blue-400" />
+                </div>
+                <div className="text-2xl font-extrabold font-mono text-white mb-1">
+                  {adminNotifications.filter(n => n.type === 'ORDER').length}
+                </div>
+                <p className="text-[11px] text-neutral-400 flex items-center justify-between">
+                  <span>{adminNotifications.filter(n => n.type === 'ORDER').length > 0 ? 'Ready for processing' : 'All orders processed'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
+                </p>
+              </a>
+
+              {/* Custom 3D Requests Alert Card */}
+              <a
+                href="/admin/custom-requests"
+                className={`p-4 rounded-xl border transition-all cursor-pointer block ${
+                  adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0
+                    ? 'bg-purple-500/10 border-purple-500/30 hover:border-purple-500/60'
+                    : 'bg-neutral-900/40 border-neutral-800 opacity-60'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] uppercase font-bold text-purple-400 tracking-wider">Custom 3D Quotes</span>
+                  <Sparkles className="w-4 h-4 text-purple-400" />
+                </div>
+                <div className="text-2xl font-extrabold font-mono text-white mb-1">
+                  {adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length}
+                </div>
+                <p className="text-[11px] text-neutral-400 flex items-center justify-between">
+                  <span>{adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0 ? 'Awaiting price quote' : 'All quotes provided'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-purple-400" />
+                </p>
+              </a>
+
+              {/* Support Inquiries Alert Card */}
+              <a
+                href="/admin/inquiries"
+                className={`p-4 rounded-xl border transition-all cursor-pointer block ${
+                  adminNotifications.filter(n => n.type === 'INQUIRY').length > 0
+                    ? 'bg-emerald-500/10 border-emerald-500/30 hover:border-emerald-500/60'
+                    : 'bg-neutral-900/40 border-neutral-800 opacity-60'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Unread Inquiries</span>
+                  <Mail className="w-4 h-4 text-emerald-400" />
+                </div>
+                <div className="text-2xl font-extrabold font-mono text-white mb-1">
+                  {adminNotifications.filter(n => n.type === 'INQUIRY').length}
+                </div>
+                <p className="text-[11px] text-neutral-400 flex items-center justify-between">
+                  <span>{adminNotifications.filter(n => n.type === 'INQUIRY').length > 0 ? 'Customer questions' : 'Inbox up to date'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
+                </p>
+              </a>
+            </div>
+          </motion.div>
+        )}
 
         {/* Monitoring & Recent Orders Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

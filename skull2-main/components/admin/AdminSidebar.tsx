@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
+import { useAdminNotifications } from '@/hooks/useAdmin'
 import { 
   ChevronDown, 
   Settings, 
@@ -28,6 +29,12 @@ export function AdminSidebar() {
   const pathname = usePathname()
   const { user, logout } = useAuth()
   const [isOpen, setIsOpen] = useState(true)
+  const { data: notifications = [] } = useAdminNotifications()
+
+  const returnsCount = notifications.filter(n => n.type === 'RETURN').length
+  const ordersCount = notifications.filter(n => n.type === 'ORDER').length
+  const customCount = notifications.filter(n => n.type === 'CUSTOM_REQUEST').length
+  const inquiriesCount = notifications.filter(n => n.type === 'INQUIRY').length
 
   const menuItems = [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -72,17 +79,54 @@ export function AdminSidebar() {
         <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
           {menuItems.map((item) => {
             const IconComponent = item.icon
+            
+            const renderBadge = () => {
+              if (!isOpen) return null
+              if (item.href === '/admin/orders') {
+                if (returnsCount > 0) {
+                  return (
+                    <span className="ml-auto px-2 py-0.5 text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full animate-pulse">
+                      {returnsCount} Return{returnsCount > 1 ? 's' : ''}
+                    </span>
+                  )
+                }
+                if (ordersCount > 0) {
+                  return (
+                    <span className="ml-auto px-2 py-0.5 text-[10px] font-mono font-bold bg-blue-500/20 text-blue-300 rounded-full">
+                      {ordersCount}
+                    </span>
+                  )
+                }
+              }
+              if (item.href === '/admin/custom-requests' && customCount > 0) {
+                return (
+                  <span className="ml-auto px-2 py-0.5 text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 rounded-full">
+                    {customCount}
+                  </span>
+                )
+              }
+              if (item.href === '/admin/inquiries' && inquiriesCount > 0) {
+                return (
+                  <span className="ml-auto px-2 py-0.5 text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 rounded-full">
+                    {inquiriesCount}
+                  </span>
+                )
+              }
+              return null
+            }
+
             return (
               <Link key={item.href} href={item.href}>
                 <div
-                  className={`px-4 py-2.5 rounded-lg flex items-center gap-3  smooth-transition cursor-pointer ${
+                  className={`px-4 py-2.5 rounded-lg flex items-center gap-3 smooth-transition cursor-pointer ${
                     isActive(item.href)
                       ? 'bg-white/10 text-white font-semibold'
                       : 'text-neutral-400 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <IconComponent className="w-5 h-5" />
+                  <IconComponent className="w-5 h-5 shrink-0" />
                   {isOpen && <span className="text-base font-semibold">{item.label}</span>}
+                  {renderBadge()}
                 </div>
               </Link>
             )

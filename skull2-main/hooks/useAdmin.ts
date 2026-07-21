@@ -232,16 +232,115 @@ export const useAdminMonitoringStats = () => {
   })
 }
 
-export const useAdminActivityLogs = (page = 1, limit = 10) => {
+export interface AdminNotification {
+  id: string
+  type: 'RETURN' | 'ORDER' | 'CUSTOM_REQUEST' | 'INQUIRY'
+  title: string
+  subtitle: string
+  time: string
+  link: string
+  urgent: boolean
+  upiId?: string | null
+  metadata?: any
+}
+
+export const useAdminNotifications = () => {
   return useQuery({
-    queryKey: ['admin', 'activity-logs', page, limit],
+    queryKey: ['admin', 'notifications', 'summary'],
     queryFn: async () => {
-      const response = await api.get<{ data: any }>('/admin/activity-logs', {
-        params: { page, limit },
-      })
-      return response.data.data
+      const [ordersRes, requestsRes, inquiriesRes] = await Promise.allSettled([
+        api.get<{ data: { orders: any[] } }>('/admin/orders', { params: { limit: 100 } }),
+        api.get<{ data: any[] }>('/custom-requests'),
+        api.get<{ data: any[] }>('/admin/inquiries')
+      ])
+
+      const notifications: AdminNotification[] = []
+
+      // 1. Process Return Requests & Unfulfilled Orders
+      if (ordersRes.status === 'fulfilled') {
+        const orders = ordersRes.value.data?.data?.orders || []
+        
+        for (const order of orders) {
+          if (order.status === 'RETURN_REQUESTED') {
+            notifications.push({
+              id: `return-${order.id}`,
+              type: 'RETURN',
+              title: `Return Request: #${order.orderNumber || order.id.slice(-6)}`,
+              subtitle: order.returnUpiId ? `COD Refund UPI: ${order.returnUpiId}` : `Reason: ${order.returnReason || 'Customer requested return'}`,
+              time: order.updatedAt || order.createdAt,
+              link: '/admin/orders',
+              urgent: true,
+              upiId: order.returnUpiId,
+              metadata: order,
+            })
+          } else if (order.status === 'RETURN_APPROVED' && order.paymentMethod === 'COD' && order.returnUpiId) {
+            notifications.push({
+              id: `return-approved-${order.id}`,
+              type: 'RETURN',
+              title: `Pending COD Refund: #${order.orderNumber || order.id.slice(-6)}`,
+              subtitle: `Pay back via UPI: ${order.returnUpiId}`,
+              time: order.updatedAt || order.createdAt,
+              link: '/admin/orders',
+              urgent: true,
+              upiId: order.returnUpiId,
+              metadata: order,
+            })
+          } else if (order.status === 'PENDING' || order.status === 'PROCESSING') {
+            notifications.push({
+              id: `order-${order.id}`,
+              type: 'ORDER',
+              title: `Pending Order: #${order.orderNumber || order.id.slice(-6)}`,
+              subtitle: `Total: ₹${order.totalAmount || order.total || 0} (${order.paymentMethod || 'CARD'})`,
+              time: order.createdAt,
+              link: '/admin/orders',
+              urgent: false,
+              metadata: order,
+            })
+          }
+        }
+      }
+
+      // 2. Process Custom 3D Requests
+      if (requestsRes.status === 'fulfilled') {
+        const requests = Array.isArray(requestsRes.value.data?.data) ? requestsRes.value.data.data : []
+        for (const req of requests) {
+          if (req.status === 'PENDING' || req.status === 'IN_REVIEW') {
+            notifications.push({
+              id: `custom-${req.id}`,
+              type: 'CUSTOM_REQUEST',
+              title: `Custom 3D Request: ${req.modelName || 'New Model'}`,
+              subtitle: `Submitted by ${req.user?.name || req.name || 'Customer'}`,
+              time: req.createdAt,
+              link: '/admin/custom-requests',
+              urgent: true,
+              metadata: req,
+            })
+          }
+        }
+      }
+
+      // 3. Process Support Email Inquiries
+      if (inquiriesRes.status === 'fulfilled') {
+        const inquiries = Array.isArray(inquiriesRes.value.data?.data) ? inquiriesRes.value.data.data : []
+        for (const inq of inquiries) {
+          if (inq.status === 'PENDING' || !inq.isRead) {
+            notifications.push({
+              id: `inquiry-${inq.id}`,
+              type: 'INQUIRY',
+              title: `Support Inquiry: ${inq.subject || 'New Message'}`,
+              subtitle: `From ${inq.name || 'User'} (${inq.email || ''})`,
+              time: inq.createdAt,
+              link: '/admin/inquiries',
+              urgent: false,
+              metadata: inq,
+            })
+          }
+        }
+      }
+
+      return notifications.sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
     },
-    refetchInterval: 10 * 1000, // Poll every 10 seconds for real-time new activity notifications
+    refetchInterval: 12 * 1000, // Poll every 12 seconds for live notifications
     staleTime: 5 * 1000,
   })
 }

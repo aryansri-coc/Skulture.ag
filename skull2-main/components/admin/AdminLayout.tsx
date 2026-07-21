@@ -7,6 +7,8 @@ import { useAuth } from '@/context/AuthContext'
 import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 
+import { AdminHeader } from './AdminHeader'
+
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { isAdmin, isLoading } = useAuth()
   const router = useRouter()
@@ -114,13 +116,16 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="dark bg-background min-h-screen text-foreground">
       <AdminSidebar />
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="ml-64 p-8"
-      >
-        {children}
-      </motion.main>
+      <div className="ml-64 flex flex-col min-h-screen">
+        <AdminHeader />
+        <motion.main
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="p-8 flex-1"
+        >
+          {children}
+        </motion.main>
+      </div>
     </div>
   )
 }
