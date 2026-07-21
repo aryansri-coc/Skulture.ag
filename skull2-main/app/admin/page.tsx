@@ -13,6 +13,21 @@ export default function AdminDashboard() {
   const { data: healthStats, isLoading: isHealthLoading } = useAdminMonitoringStats()
   const { data: activityData } = useAdminActivityLogs(1, 5)
   const { data: adminNotifications = [] } = useAdminNotifications()
+  const [readIds, setReadIds] = useState<string[]>([])
+
+  useEffect(() => {
+    const loadRead = () => {
+      try {
+        const saved = localStorage.getItem('admin_read_notifications')
+        if (saved) setReadIds(JSON.parse(saved))
+      } catch (e) {}
+    }
+    loadRead()
+    window.addEventListener('notifications-updated', loadRead)
+    return () => window.removeEventListener('notifications-updated', loadRead)
+  }, [])
+
+  const activePendingNotifications = adminNotifications.filter(n => !readIds.includes(n.id))
 
   const logs = activityData || []
   
@@ -136,7 +151,7 @@ export default function AdminDashboard() {
         </motion.div>
 
         {/* Action Required Banner Hub */}
-        {adminNotifications.length > 0 && (
+        {activePendingNotifications.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -149,7 +164,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                    Action Required <span className="bg-amber-500/20 text-amber-300 font-mono text-xs px-2 py-0.5 rounded-full border border-amber-500/30">{adminNotifications.length} Pending</span>
+                    Action Required <span className="bg-amber-500/20 text-amber-300 font-mono text-xs px-2 py-0.5 rounded-full border border-amber-500/30">{activePendingNotifications.length} Pending</span>
                   </h3>
                   <p className="text-xs text-neutral-400">Items requiring immediate admin attention or customer payouts</p>
                 </div>
@@ -161,7 +176,7 @@ export default function AdminDashboard() {
               <a
                 href="/admin/orders"
                 className={`p-4 rounded-xl border transition-all cursor-pointer block ${
-                  adminNotifications.filter(n => n.type === 'RETURN').length > 0
+                  activePendingNotifications.filter(n => n.type === 'RETURN').length > 0
                     ? 'bg-amber-500/10 border-amber-500/30 hover:border-amber-500/60'
                     : 'bg-neutral-900/40 border-neutral-800 opacity-60'
                 }`}
@@ -171,10 +186,10 @@ export default function AdminDashboard() {
                   <RotateCcw className="w-4 h-4 text-amber-400" />
                 </div>
                 <div className="text-2xl font-extrabold font-mono text-white mb-1">
-                  {adminNotifications.filter(n => n.type === 'RETURN').length}
+                  {activePendingNotifications.filter(n => n.type === 'RETURN').length}
                 </div>
                 <p className="text-[11px] text-neutral-400 flex items-center justify-between">
-                  <span>{adminNotifications.filter(n => n.type === 'RETURN').length > 0 ? 'Pending refund / approval' : 'All returns settled'}</span>
+                  <span>{activePendingNotifications.filter(n => n.type === 'RETURN').length > 0 ? 'Pending refund / approval' : 'All returns settled'}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-amber-400" />
                 </p>
               </a>
@@ -183,7 +198,7 @@ export default function AdminDashboard() {
               <a
                 href="/admin/orders"
                 className={`p-4 rounded-xl border transition-all cursor-pointer block ${
-                  adminNotifications.filter(n => n.type === 'ORDER').length > 0
+                  activePendingNotifications.filter(n => n.type === 'ORDER').length > 0
                     ? 'bg-blue-500/10 border-blue-500/30 hover:border-blue-500/60'
                     : 'bg-neutral-900/40 border-neutral-800 opacity-60'
                 }`}
@@ -193,10 +208,10 @@ export default function AdminDashboard() {
                   <ShoppingBag className="w-4 h-4 text-blue-400" />
                 </div>
                 <div className="text-2xl font-extrabold font-mono text-white mb-1">
-                  {adminNotifications.filter(n => n.type === 'ORDER').length}
+                  {activePendingNotifications.filter(n => n.type === 'ORDER').length}
                 </div>
                 <p className="text-[11px] text-neutral-400 flex items-center justify-between">
-                  <span>{adminNotifications.filter(n => n.type === 'ORDER').length > 0 ? 'Ready for processing' : 'All orders processed'}</span>
+                  <span>{activePendingNotifications.filter(n => n.type === 'ORDER').length > 0 ? 'Ready for processing' : 'All orders processed'}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
                 </p>
               </a>
@@ -205,7 +220,7 @@ export default function AdminDashboard() {
               <a
                 href="/admin/custom-requests"
                 className={`p-4 rounded-xl border transition-all cursor-pointer block ${
-                  adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0
+                  activePendingNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0
                     ? 'bg-purple-500/10 border-purple-500/30 hover:border-purple-500/60'
                     : 'bg-neutral-900/40 border-neutral-800 opacity-60'
                 }`}
@@ -215,10 +230,10 @@ export default function AdminDashboard() {
                   <Sparkles className="w-4 h-4 text-purple-400" />
                 </div>
                 <div className="text-2xl font-extrabold font-mono text-white mb-1">
-                  {adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length}
+                  {activePendingNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length}
                 </div>
                 <p className="text-[11px] text-neutral-400 flex items-center justify-between">
-                  <span>{adminNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0 ? 'Awaiting price quote' : 'All quotes provided'}</span>
+                  <span>{activePendingNotifications.filter(n => n.type === 'CUSTOM_REQUEST').length > 0 ? 'Awaiting price quote' : 'All quotes provided'}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-purple-400" />
                 </p>
               </a>
@@ -227,7 +242,7 @@ export default function AdminDashboard() {
               <a
                 href="/admin/inquiries"
                 className={`p-4 rounded-xl border transition-all cursor-pointer block ${
-                  adminNotifications.filter(n => n.type === 'INQUIRY').length > 0
+                  activePendingNotifications.filter(n => n.type === 'INQUIRY').length > 0
                     ? 'bg-emerald-500/10 border-emerald-500/30 hover:border-emerald-500/60'
                     : 'bg-neutral-900/40 border-neutral-800 opacity-60'
                 }`}
@@ -237,10 +252,10 @@ export default function AdminDashboard() {
                   <Mail className="w-4 h-4 text-emerald-400" />
                 </div>
                 <div className="text-2xl font-extrabold font-mono text-white mb-1">
-                  {adminNotifications.filter(n => n.type === 'INQUIRY').length}
+                  {activePendingNotifications.filter(n => n.type === 'INQUIRY').length}
                 </div>
                 <p className="text-[11px] text-neutral-400 flex items-center justify-between">
-                  <span>{adminNotifications.filter(n => n.type === 'INQUIRY').length > 0 ? 'Customer questions' : 'Inbox up to date'}</span>
+                  <span>{activePendingNotifications.filter(n => n.type === 'INQUIRY').length > 0 ? 'Customer questions' : 'Inbox up to date'}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-emerald-400" />
                 </p>
               </a>

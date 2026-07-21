@@ -323,7 +323,9 @@ export const useAdminNotifications = () => {
       if (inquiriesRes.status === 'fulfilled') {
         const inquiries = Array.isArray(inquiriesRes.value.data?.data) ? inquiriesRes.value.data.data : []
         for (const inq of inquiries) {
-          if (inq.status === 'PENDING' || !inq.isRead) {
+          // An inquiry is unread only if isReadByAdmin is explicitly false or missing, and not resolved
+          const isUnread = (inq.isReadByAdmin === false || (inq.isReadByAdmin === undefined && inq.status === 'PENDING'))
+          if (isUnread && inq.status !== 'RESOLVED') {
             notifications.push({
               id: `inquiry-${inq.id}`,
               type: 'INQUIRY',

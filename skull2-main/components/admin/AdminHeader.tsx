@@ -51,6 +51,7 @@ export function AdminHeader() {
       setReadIds(updated)
       try {
         localStorage.setItem('admin_read_notifications', JSON.stringify(updated))
+        window.dispatchEvent(new Event('notifications-updated'))
       } catch (e) {
         console.error('Failed to save read notification:', e)
       }
@@ -62,6 +63,7 @@ export function AdminHeader() {
     setReadIds(allIds)
     try {
       localStorage.setItem('admin_read_notifications', JSON.stringify(allIds))
+      window.dispatchEvent(new Event('notifications-updated'))
     } catch (e) {
       console.error('Failed to save all read notifications:', e)
     }

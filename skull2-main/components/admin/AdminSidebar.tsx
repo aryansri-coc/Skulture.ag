@@ -30,11 +30,25 @@ export function AdminSidebar() {
   const { user, logout } = useAuth()
   const [isOpen, setIsOpen] = useState(true)
   const { data: notifications = [] } = useAdminNotifications()
+  const [readIds, setReadIds] = useState<string[]>([])
 
-  const returnsCount = notifications.filter(n => n.type === 'RETURN').length
-  const ordersCount = notifications.filter(n => n.type === 'ORDER').length
-  const customCount = notifications.filter(n => n.type === 'CUSTOM_REQUEST').length
-  const inquiriesCount = notifications.filter(n => n.type === 'INQUIRY').length
+  useEffect(() => {
+    const loadRead = () => {
+      try {
+        const saved = localStorage.getItem('admin_read_notifications')
+        if (saved) setReadIds(JSON.parse(saved))
+      } catch (e) {}
+    }
+    loadRead()
+    window.addEventListener('notifications-updated', loadRead)
+    return () => window.removeEventListener('notifications-updated', loadRead)
+  }, [])
+
+  const unreadNotifs = notifications.filter(n => !readIds.includes(n.id))
+  const returnsCount = unreadNotifs.filter(n => n.type === 'RETURN').length
+  const ordersCount = unreadNotifs.filter(n => n.type === 'ORDER').length
+  const customCount = unreadNotifs.filter(n => n.type === 'CUSTOM_REQUEST').length
+  const inquiriesCount = unreadNotifs.filter(n => n.type === 'INQUIRY').length
 
   const menuItems = [
     { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },

@@ -8,7 +8,10 @@ import { Loader2, Eye, X, Mail, CheckCircle2, Search } from 'lucide-react'
 import { formatDate } from '@/lib/utils'
 import api from '@/lib/api'
 
+import { useQueryClient } from '@tanstack/react-query'
+
 export default function AdminInquiries() {
+  const queryClient = useQueryClient()
   const { data: inquiries, isLoading, refetch } = useAdminInquiries()
   const updateStatusMutation = useUpdateInquiryStatus()
   const [selectedInq, setSelectedInq] = useState<any | null>(null)
@@ -22,6 +25,9 @@ export default function AdminInquiries() {
       const res = await api.get(`/admin/inquiries/${id}`)
       if (res.data?.success && res.data?.data) {
         setActiveDetails(res.data.data)
+        queryClient.invalidateQueries({ queryKey: ['admin', 'inquiries'] })
+        queryClient.invalidateQueries({ queryKey: ['admin', 'notifications', 'summary'] })
+        window.dispatchEvent(new Event('notifications-updated'))
       }
     } catch (err) {
       console.error('Failed to load thread details:', err)
