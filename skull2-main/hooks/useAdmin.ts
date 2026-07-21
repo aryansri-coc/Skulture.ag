@@ -345,3 +345,17 @@ export const useAdminNotifications = () => {
   })
 }
 
+export const useAdminActivityLogs = (page = 1, limit = 10) => {
+  return useQuery({
+    queryKey: ['admin', 'activity-logs', page, limit],
+    queryFn: async () => {
+      const response = await api.get<{ data: any }>('/admin/activity-logs', {
+        params: { page, limit },
+      })
+      return response.data.data
+    },
+    refetchInterval: 10 * 1000, // Poll every 10 seconds for real-time new activity notifications
+    staleTime: 5 * 1000,
+  })
+}
+
