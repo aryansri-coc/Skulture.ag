@@ -4,7 +4,7 @@ import { useState, useEffect, Fragment } from 'react'
 import { motion } from 'framer-motion'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { useAdminOrders, useUpdateOrderStatus } from '@/hooks/useAdmin'
-import { Eye, Loader2, AlertTriangle, Search, Printer, ChevronDown, ChevronUp, Calendar, DollarSign, User, Mail, Phone, MapPin, Box } from 'lucide-react'
+import { Eye, Loader2, AlertTriangle, Search, Printer, ChevronDown, ChevronUp, Calendar, DollarSign, User, Mail, Phone, MapPin, Box, Copy, Check } from 'lucide-react'
 import { formatCurrency, formatDate } from '@/lib/utils'
 import { api } from '@/lib/api'
 
@@ -21,6 +21,7 @@ export default function AdminOrders() {
   const [expandedOrderId, setExpandedOrderId] = useState<string | null>(null)
   const [openStatusMenuOrderId, setOpenStatusMenuOrderId] = useState<string | null>(null)
   const [revertAlert, setRevertAlert] = useState<{ orderId: string, status: string, secondsLeft: number } | null>(null)
+  const [copiedUpiId, setCopiedUpiId] = useState<string | null>(null)
 
   const [sortField, setSortField] = useState<string>('createdAt')
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc')
@@ -551,6 +552,31 @@ export default function AdminOrders() {
                                     <div className="flex justify-between items-center text-secondary-text">
                                       <span>Tracking Code:</span>
                                       <span className="font-mono text-primary-text">{order.trackingId}</span>
+                                    </div>
+                                  )}
+                                  {order.returnUpiId && (
+                                    <div className="flex justify-between items-center text-secondary-text pt-2 border-t border-border/20 mt-1">
+                                      <span className="text-amber-400 font-bold flex items-center gap-1">Refund UPI ID:</span>
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="font-mono text-[11px] select-all font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                                          {order.returnUpiId}
+                                        </span>
+                                        <button
+                                          onClick={() => {
+                                            navigator.clipboard.writeText(order.returnUpiId || '')
+                                            setCopiedUpiId(order.returnUpiId || null)
+                                            setTimeout(() => setCopiedUpiId(null), 2000)
+                                          }}
+                                          className="p-1 hover:bg-neutral-800 rounded text-muted-text hover:text-amber-300 transition-colors cursor-pointer"
+                                          title="Copy UPI ID"
+                                        >
+                                          {copiedUpiId === order.returnUpiId ? (
+                                            <Check className="w-3.5 h-3.5 text-green-400" />
+                                          ) : (
+                                            <Copy className="w-3.5 h-3.5" />
+                                          )}
+                                        </button>
+                                      </div>
                                     </div>
                                   )}
                                 </div>
