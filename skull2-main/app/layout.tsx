@@ -20,15 +20,15 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: '/logo_light_v3.png',
+        url: '/logo_light_v2.png',
         media: '(prefers-color-scheme: light)',
       },
       {
-        url: '/logo_dark_v3.png',
+        url: '/logo_light_v3.png',
         media: '(prefers-color-scheme: dark)',
       },
     ],
-    apple: '/logo_light_v3.png',
+    apple: '/logo_light_v2.png',
   },
 }
 

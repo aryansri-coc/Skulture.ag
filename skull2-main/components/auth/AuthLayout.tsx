@@ -203,8 +203,8 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
 
         {/* Logo / Header Link */}
         <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-primary-text hover:text-primary smooth-transition tracking-wider z-20 select-none">
-          <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
-          <img src="/logo_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
+          <img src="/logo_light_v2.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
+          <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
           SKULTURE
         </Link>
 
@@ -373,8 +373,8 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
         {/* Mobile Header / Logo Link */}
         <div className="lg:hidden mb-8 text-center z-10">
           <Link href="/" className="inline-flex items-center gap-2 text-2xl font-bold text-primary-text tracking-wider justify-center select-none">
-            <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
-            <img src="/logo_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
+            <img src="/logo_light_v2.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
+            <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
             SKULTURE
           </Link>
         </div>

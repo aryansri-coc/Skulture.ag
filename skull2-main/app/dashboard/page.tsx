@@ -679,7 +679,7 @@ export default function DashboardPage() {
                       <div className="flex items-center gap-4">
                         {/* Website Logo on Card Front */}
                         <div className="w-14 h-14 bg-red-500/5 rounded-xl flex items-center justify-center border border-red-500/10">
-                          <img src="/logo_light_v3.png" alt="Skulture Logo" className="w-10 h-10 object-contain" />
+                          <img src="/logo_light_v2.png" alt="Skulture Logo" className="w-10 h-10 object-contain" />
                         </div>
                         <div>
                           <h2 className="text-[#d12626] font-black tracking-wider text-xl leading-none">SKULTURE.ag</h2>
@@ -743,7 +743,7 @@ export default function DashboardPage() {
                       <div className="absolute inset-0 w-full h-full bg-white border border-[#eaeaea] rounded-2xl p-6 sm:p-8 flex flex-col justify-between backface-hidden shadow-2xl">
                         <div className="flex items-center gap-4">
                           <div className="w-16 h-16 sm:w-20 sm:h-20 bg-red-500/5 rounded-xl flex items-center justify-center border border-red-500/10">
-                            <img src="/logo_light_v3.png" alt="Skulture Logo" className="w-12 h-12 sm:w-16 sm:h-16 object-contain" />
+                            <img src="/logo_light_v2.png" alt="Skulture Logo" className="w-12 h-12 sm:w-16 sm:h-16 object-contain" />
                           </div>
                           <div>
                             <h2 className="text-[#d12626] font-black tracking-wider text-2xl sm:text-3xl leading-none">SKULTURE.ag</h2>

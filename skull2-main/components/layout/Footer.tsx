@@ -88,8 +88,8 @@ export const Footer = () => {
           <div className="border-t border-border pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
             <div className="flex flex-col gap-1">
               <div className="flex items-center gap-2">
-                <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-8 w-auto object-contain dark:hidden" />
-                <img src="/logo_v3.png" alt="Skulture Logo" className="h-8 w-auto object-contain hidden dark:block" />
+                <img src="/logo_light_v2.png" alt="Skulture Logo" className="h-8 w-auto object-contain dark:hidden" />
+                <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-8 w-auto object-contain hidden dark:block" />
                 <span className="text-primary-text font-bold tracking-wider text-lg">SKULTURE</span>
               </div>
               <p className="text-muted-text text-xs mt-1">
