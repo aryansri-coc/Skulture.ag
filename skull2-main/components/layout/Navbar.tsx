@@ -410,7 +410,7 @@ export const Navbar = () => {
           {/* Logo */}
           <Link href="/" className="text-2xl font-bold text-primary-text hover:text-primary smooth-transition flex items-center gap-2.5 tracking-wider select-none">
             <img src="/logo_light.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
-            <img src="/logo_dark.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
+            <img src="/logo.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
             SKULTURE
           </Link>
 
