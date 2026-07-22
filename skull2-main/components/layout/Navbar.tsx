@@ -409,8 +409,8 @@ export const Navbar = () => {
              </button>
           {/* Logo */}
           <Link href="/" className="text-2xl font-bold text-primary-text hover:text-primary smooth-transition flex items-center gap-2.5 tracking-wider select-none">
-            <img src="/logo_light_v2.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
-            <img src="/logo_v2.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
+            <img src="/logo_light_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain dark:hidden" />
+            <img src="/logo_v3.png" alt="Skulture Logo" className="h-9 w-auto object-contain hidden dark:block" />
             SKULTURE
           </Link>
 
