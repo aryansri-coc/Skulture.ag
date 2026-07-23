@@ -3,8 +3,8 @@
 import { ReactNode, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Star, ShieldCheck, Sparkles, Truck, Sun, Moon, Monitor, Check } from 'lucide-react'
-import { useSettings, AppearanceMode } from '@/context/SettingsContext'
+import { Star, ShieldCheck, Sparkles, Truck } from 'lucide-react'
+
 import { api } from '@/lib/api'
 import { sanitizeProducts } from '@/lib/mockProducts'
 import { useRouter } from 'next/navigation'
@@ -45,8 +45,6 @@ const DEFAULT_GALLERY_IMAGES = [
 export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
   const router = useRouter()
   const [currentIdx, setCurrentIdx] = useState(0)
-  const [showSettings, setShowSettings] = useState(false)
-  const { appearance, setAppearance } = useSettings()
   
   const [stats, setStats] = useState({ rating: 4.9, reviewsCount: 100 })
   const [galleryImages, setGalleryImages] = useState<any[]>(DEFAULT_GALLERY_IMAGES)
@@ -134,54 +132,6 @@ export const AuthLayout = ({ children, title, subtitle }: AuthLayoutProps) => {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-background text-primary-text smooth-transition overflow-hidden">
       
-      {/* FLOATING THEME SELECTOR - Top Right */}
-      <div className="absolute top-6 right-6 z-50">
-        <div className="relative">
-          <button
-            onClick={() => setShowSettings(!showSettings)}
-            className="flex items-center gap-2 px-3 py-2 bg-card/80 border border-border/80 backdrop-blur-md rounded-xl hover:bg-secondary smooth-transition shadow-lg text-xs font-semibold cursor-pointer text-primary-text"
-          >
-            {appearance === 'light' ? (
-              <Sun className="w-4 h-4 text-primary" />
-            ) : appearance === 'dark' ? (
-              <Moon className="w-4 h-4 text-primary" />
-            ) : (
-              <Monitor className="w-4 h-4 text-primary" />
-            )}
-            <span className="capitalize">{appearance} Theme</span>
-          </button>
-
-          <AnimatePresence>
-            {showSettings && (
-              <>
-                {/* Backdrop overlay to close */}
-                <div className="fixed inset-0 z-10" onClick={() => setShowSettings(false)} />
-                
-                <motion.div
-                  initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                  className="absolute right-0 mt-2 w-36 bg-popover border border-border rounded-xl p-2 shadow-2xl z-20 space-y-1"
-                >
-                  {(['dark', 'light', 'system'] as AppearanceMode[]).map((mode) => (
-                    <button
-                      key={mode}
-                      onClick={() => {
-                        setAppearance(mode)
-                        setShowSettings(false)
-                      }}
-                      className="w-full flex items-center justify-between px-3 py-2 text-left text-xs font-medium rounded-lg hover:bg-secondary smooth-transition cursor-pointer text-primary-text"
-                    >
-                      <span className="capitalize">{mode}</span>
-                      {appearance === mode && <Check className="w-3.5 h-3.5 text-primary" />}
-                    </button>
-                  ))}
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
 
       {/* LEFT SIDE: Brand Experience / rotating product showcase (60%) */}
       <div className="lg:col-span-7 relative flex-col justify-between p-8 lg:p-12 bg-secondary/30 border-r border-border hidden lg:flex min-h-screen overflow-hidden">
