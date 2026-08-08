@@ -33,7 +33,6 @@ export const Navbar = () => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false)
 
   const [showMobileSearch, setShowMobileSearch] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -47,12 +46,11 @@ export const Navbar = () => {
       } else if (currentScrollY > 70) {
         setShowMobileSearch(false);
       }
-      setLastScrollY(currentScrollY);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
+  }, []);
 
   // Fetch unread support replies, order updates, and project updates
   useEffect(() => {
