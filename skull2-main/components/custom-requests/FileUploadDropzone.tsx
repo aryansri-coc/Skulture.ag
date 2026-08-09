@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { Upload, FileIcon, X } from 'lucide-react'
 import { useState, useCallback } from 'react'
 import { formatFileSize } from '@/lib/utils'
-import { SUPPORTED_FILE_EXTENSIONS, MAX_FILE_SIZE } from '@/lib/constants'
+import { SUPPORTED_FILE_EXTENSIONS, MAX_IMAGE_FILE_SIZE, MAX_3D_FILE_SIZE } from '@/lib/constants'
 
 interface FilePreviewCardProps {
   file: File
@@ -85,12 +85,6 @@ export const FileUploadDropzone = ({
     for (let i = 0; i < newFiles.length; i++) {
       const file = newFiles[i]
 
-      // Check file size
-      if (file.size > MAX_FILE_SIZE) {
-        console.warn(`File ${file.name} is too large`)
-        continue
-      }
-
       // Check file type
       const isSupported = SUPPORTED_FILE_EXTENSIONS.some(ext =>
         file.name.toLowerCase().endsWith(ext)
@@ -98,6 +92,17 @@ export const FileUploadDropzone = ({
       if (!isSupported) {
         console.warn(`File ${file.name} is not supported`)
         alert(`File "${file.name}" is not supported. Please upload formats like STL, OBJ, STEP, PNG, or JPG. ZIP/compressed files are not allowed.`)
+        continue
+      }
+
+      // Check file size
+      const isImg = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif'].some(ext =>
+        file.name.toLowerCase().endsWith(ext)
+      )
+      const maxAllowedSize = isImg ? MAX_IMAGE_FILE_SIZE : MAX_3D_FILE_SIZE
+      if (file.size > maxAllowedSize) {
+        console.warn(`File ${file.name} is too large`)
+        alert(`File "${file.name}" is too large. Maximum allowed size is ${isImg ? '1 MB' : '10 MB'}.`)
         continue
       }
 
@@ -158,7 +163,7 @@ export const FileUploadDropzone = ({
             Supported formats: STL, OBJ, STEP, PNG, JPG, JPEG
           </p>
           <p className="text-muted-text text-xs mt-2 font-semibold">
-            Maximum file size: {formatFileSize(MAX_FILE_SIZE)}
+            Max size: 1 MB for images, 10 MB for 3D models
           </p>
         </div>
       </motion.div>

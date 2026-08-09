@@ -20,7 +20,8 @@ export const SUPPORTED_FILE_TYPES = [
 
 export const SUPPORTED_FILE_EXTENSIONS = ['.stl', '.obj', '.step', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif']
 
-export const MAX_FILE_SIZE = 500 * 1024 * 1024 // 500 MB
+export const MAX_IMAGE_FILE_SIZE = 1 * 1024 * 1024 // 1 MB
+export const MAX_3D_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
 
 export const MAX_FILES_PER_REQUEST = 5
 
