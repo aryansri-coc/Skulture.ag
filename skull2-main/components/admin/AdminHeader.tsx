@@ -17,10 +17,11 @@ import {
   Volume2, 
   VolumeX, 
   X,
-  Clock
+  Clock,
+  Menu
 } from 'lucide-react'
 
-export function AdminHeader() {
+export function AdminHeader({ onMenuClick }: { onMenuClick: () => void }) {
   const router = useRouter()
   const { data: notifications = [] } = useAdminNotifications()
   
@@ -129,17 +130,27 @@ export function AdminHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 bg-[#0B0C0E]/90 backdrop-blur-md border-b border-neutral-800/80 px-8 py-3.5 flex items-center justify-between">
-      {/* Search Bar */}
-      <div className="relative w-80">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-        <input
-          type="text"
-          placeholder="Search orders, returns, users..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-4 py-1.5 bg-neutral-900/90 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-600 transition-colors"
-        />
+    <header className="sticky top-0 z-30 bg-[#0B0C0E]/90 backdrop-blur-md border-b border-neutral-800/80 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+      {/* Mobile Hamburger & Search Bar */}
+      <div className="flex items-center gap-3 flex-1 sm:flex-initial">
+        <button
+          onClick={onMenuClick}
+          className="lg:hidden p-2 hover:bg-neutral-800 rounded-lg text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        {/* Search Bar */}
+        <div className="relative w-full max-w-[200px] sm:w-80">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
+          <input
+            type="text"
+            placeholder="Search orders..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-4 py-1.5 bg-neutral-900/90 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-600 transition-colors"
+          />
+        </div>
       </div>
 
       {/* Right Controls */}

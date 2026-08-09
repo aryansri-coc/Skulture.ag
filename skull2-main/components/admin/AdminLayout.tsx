@@ -1,17 +1,18 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { ReactNode } from 'react'
+import { ReactNode, useState, useEffect } from 'react'
 import { AdminSidebar } from './AdminSidebar'
 import { useAuth } from '@/context/AuthContext'
 import { useRouter } from 'next/navigation'
-import { useEffect } from 'react'
 
 import { AdminHeader } from './AdminHeader'
 
 export function AdminLayout({ children }: { children: ReactNode }) {
   const { isAdmin, isLoading } = useAuth()
   const router = useRouter()
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+  const [isMobileOpen, setIsMobileOpen] = useState(false)
 
   useEffect(() => {
     if (!isLoading && !isAdmin) {
@@ -115,13 +116,20 @@ export function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="dark bg-background min-h-screen text-foreground">
-      <AdminSidebar />
-      <div className="ml-64 flex flex-col min-h-screen">
-        <AdminHeader />
+      <AdminSidebar 
+        isOpen={isSidebarOpen} 
+        setIsOpen={setIsSidebarOpen} 
+        isMobileOpen={isMobileOpen} 
+        setIsMobileOpen={setIsMobileOpen} 
+      />
+      <div className={`flex flex-col min-h-screen transition-all duration-300 ml-0 ${
+        isSidebarOpen ? 'lg:ml-64' : 'lg:ml-20'
+      }`}>
+        <AdminHeader onMenuClick={() => setIsMobileOpen(true)} />
         <motion.main
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="p-8 flex-1"
+          className="p-4 sm:p-8 flex-1"
         >
           {children}
         </motion.main>
