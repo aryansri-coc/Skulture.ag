@@ -460,15 +460,15 @@ export default function AdminProducts() {
         className="space-y-6"
       >
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="heading-2 uppercase tracking-wide">Products</h1>
             <p className="text-xs text-muted-text uppercase tracking-widest">Manage your 3D print catalog</p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button 
               onClick={handleExportCSV}
-              className="px-6 py-2.5 bg-secondary/80 border border-border text-primary-text font-bold rounded-lg hover:bg-secondary smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 bg-secondary/80 border border-border text-primary-text font-bold rounded-lg hover:bg-secondary smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Export CSV
@@ -480,14 +480,14 @@ export default function AdminProducts() {
                 setImportResults(null)
                 setIsBulkModalOpen(true)
               }}
-              className="px-6 py-2.5 bg-secondary/80 border border-border text-primary-text font-bold rounded-lg hover:bg-secondary smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 bg-secondary/80 border border-border text-primary-text font-bold rounded-lg hover:bg-secondary smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
             >
               <Upload className="w-4 h-4" />
               Import CSV
             </button>
             <button 
               onClick={openAddModal}
-              className="px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 bg-primary text-white font-bold rounded-lg hover:bg-primary/90 smooth-transition flex items-center gap-2 text-xs tracking-wider uppercase cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add Product

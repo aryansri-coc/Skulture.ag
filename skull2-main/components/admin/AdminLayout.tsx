@@ -115,14 +115,14 @@ export function AdminLayout({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="dark bg-background min-h-screen text-foreground">
+    <div className="dark bg-background min-h-screen text-foreground overflow-x-hidden">
       <AdminSidebar 
         isOpen={isSidebarOpen} 
         setIsOpen={setIsSidebarOpen} 
         isMobileOpen={isMobileOpen} 
         setIsMobileOpen={setIsMobileOpen} 
       />
-      <div className={`flex flex-col min-h-screen transition-all duration-300 ml-0 ${
+      <div className={`flex flex-col min-h-screen transition-all duration-300 ml-0 overflow-x-hidden ${
         isSidebarOpen ? 'lg:ml-64' : 'lg:ml-20'
       }`}>
         <AdminHeader onMenuClick={() => setIsMobileOpen(true)} />
