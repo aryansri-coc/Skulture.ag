@@ -96,13 +96,13 @@ export const FileUploadDropzone = ({
       }
 
       // Check file size
-      const isImg = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif'].some(ext =>
+      const isImg = ['.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif', '.heic', '.heif'].some(ext =>
         file.name.toLowerCase().endsWith(ext)
       )
       const maxAllowedSize = isImg ? MAX_IMAGE_FILE_SIZE : MAX_3D_FILE_SIZE
       if (file.size > maxAllowedSize) {
         console.warn(`File ${file.name} is too large`)
-        alert(`File "${file.name}" is too large. Maximum allowed size is ${isImg ? '1 MB' : '10 MB'}.`)
+        alert(`File "${file.name}" is too large. Maximum allowed size is ${isImg ? '5 MB' : '10 MB'}.`)
         continue
       }
 
@@ -163,7 +163,7 @@ export const FileUploadDropzone = ({
             Supported formats: STL, OBJ, STEP, PNG, JPG, JPEG
           </p>
           <p className="text-muted-text text-xs mt-2 font-semibold">
-            Max size: 1 MB for images, 10 MB for 3D models
+            Max size: 5 MB for images, 10 MB for 3D models
           </p>
         </div>
       </motion.div>

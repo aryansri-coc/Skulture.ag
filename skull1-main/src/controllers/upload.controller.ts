@@ -10,8 +10,8 @@ export class UploadController {
       if (!req.file) {
         throw new AppError(400, 'No file uploaded');
       }
-      if (req.file.size > 1 * 1024 * 1024) {
-        throw new AppError(400, 'Image file size exceeds maximum limit of 1MB');
+      if (req.file.size > 5 * 1024 * 1024) {
+        throw new AppError(400, 'Image file size exceeds maximum limit of 5MB');
       }
       const folder = req.query.folder ? String(req.query.folder) : 'general';
       const url = await uploadService.uploadFile(req.file.path, folder);
@@ -31,8 +31,8 @@ export class UploadController {
       if (!req.file) {
         throw new AppError(400, 'No product image file uploaded');
       }
-      if (req.file.size > 1 * 1024 * 1024) {
-        throw new AppError(400, 'Product image file size exceeds maximum limit of 1MB');
+      if (req.file.size > 5 * 1024 * 1024) {
+        throw new AppError(400, 'Product image file size exceeds maximum limit of 5MB');
       }
       const url = await uploadService.uploadFile(req.file.path, 'products');
 
@@ -51,8 +51,8 @@ export class UploadController {
       if (!req.file) {
         throw new AppError(400, 'No review image file uploaded');
       }
-      if (req.file.size > 1 * 1024 * 1024) {
-        throw new AppError(400, 'Review image file size exceeds maximum limit of 1MB');
+      if (req.file.size > 5 * 1024 * 1024) {
+        throw new AppError(400, 'Review image file size exceeds maximum limit of 5MB');
       }
       const url = await uploadService.uploadFile(req.file.path, 'reviews');
 
@@ -73,8 +73,8 @@ export class UploadController {
       }
 
       const isImage = req.file.mimetype.startsWith('image/');
-      const limit = isImage ? 1 * 1024 * 1024 : 10 * 1024 * 1024;
-      const limitLabel = isImage ? '1MB' : '10MB';
+      const limit = isImage ? 5 * 1024 * 1024 : 10 * 1024 * 1024;
+      const limitLabel = isImage ? '5MB' : '10MB';
 
       if (req.file.size > limit) {
         throw new AppError(400, `File size exceeds maximum limit of ${limitLabel}`);

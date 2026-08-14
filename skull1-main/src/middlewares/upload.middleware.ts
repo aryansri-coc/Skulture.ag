@@ -28,13 +28,13 @@ const storage = multer.diskStorage({
 import logger from '../utils/logger';
 
 const fileFilter = (req: Request, file: Express.Multer.File, cb: multer.FileFilterCallback) => {
-  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.jfif', '.stl', '.obj', '.3mf', '.pdf'];
+  const allowedExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.jfif', '.heic', '.heif', '.stl', '.obj', '.3mf', '.pdf'];
   const ext = path.extname(file.originalname).toLowerCase();
   logger.info(`fileFilter called - originalname: ${file.originalname}, mimetype: ${file.mimetype}, ext: ${ext}`);
   
   if (!allowedExtensions.includes(ext)) {
     logger.error(`fileFilter rejected extension - originalname: ${file.originalname}, mimetype: ${file.mimetype}, ext: ${ext}`);
-    return cb(new AppError(400, `Unsupported file type extension. Allowed formats: images (JPG, PNG, WEBP, GIF), STL, OBJ, 3MF, PDF`) as any, false);
+    return cb(new AppError(400, `Unsupported file type extension. Allowed formats: images (JPG, PNG, WEBP, GIF, HEIC, HEIF), STL, OBJ, 3MF, PDF`) as any, false);
   }
 
   // Double-validate image and PDF mimetypes to block disguised executables (e.g. shell.exe renamed to shell.png)

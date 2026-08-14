@@ -18,9 +18,9 @@ export const SUPPORTED_FILE_TYPES = [
   'image/svg+xml',
 ]
 
-export const SUPPORTED_FILE_EXTENSIONS = ['.stl', '.obj', '.step', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif']
+export const SUPPORTED_FILE_EXTENSIONS = ['.stl', '.obj', '.step', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.jfif', '.gif', '.heic', '.heif']
 
-export const MAX_IMAGE_FILE_SIZE = 1 * 1024 * 1024 // 1 MB
+export const MAX_IMAGE_FILE_SIZE = 5 * 1024 * 1024 // 5 MB
 export const MAX_3D_FILE_SIZE = 10 * 1024 * 1024 // 10 MB
 
 export const MAX_FILES_PER_REQUEST = 5
