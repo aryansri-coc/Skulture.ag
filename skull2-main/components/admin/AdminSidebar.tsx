@@ -23,7 +23,8 @@ import {
   Calendar,
   Mail,
   Shield,
-  X
+  X,
+  Ticket
 } from 'lucide-react'
 
 interface AdminSidebarProps {

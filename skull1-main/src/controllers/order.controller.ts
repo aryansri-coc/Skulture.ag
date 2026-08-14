@@ -41,9 +41,9 @@ export class OrderController {
   async createOrder(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.user!.id;
-      const { addressId, paymentMethod, idempotencyKey } = req.body;
+      const { addressId, paymentMethod, idempotencyKey, couponCode } = req.body;
       const key = idempotencyKey || (req.headers['idempotency-key'] as string);
-      const order = await orderService.createOrder(userId, addressId, paymentMethod, key);
+      const order = await orderService.createOrder(userId, addressId, paymentMethod, key, couponCode);
       res.status(201).json({
         success: true,
         message: MESSAGES.ORDER.CREATED,

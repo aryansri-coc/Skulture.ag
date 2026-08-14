@@ -12,6 +12,7 @@ export const HeroSection = () => {
   const router = useRouter()
   const [stats, setStats] = useState({ rating: 4.9, reviewsCount: 100 })
   const [products, setProducts] = useState<any[]>(mockProducts)
+  const [announcement, setAnnouncement] = useState<string | null>(null)
   const isDraggingRef = useRef(false)
 
   const shuffleArray = (array: any[]) => {
@@ -37,6 +38,15 @@ export const HeroSection = () => {
         }
       })
       .catch(err => console.error('Error fetching global review stats:', err))
+
+    // Fetch global settings for announcement banner
+    api.get('/settings')
+      .then(res => {
+        if (res.data?.success && res.data?.data?.announcement) {
+          setAnnouncement(res.data.data.announcement)
+        }
+      })
+      .catch(err => console.error('Error fetching announcement settings:', err))
 
     // Fetch active products
     api.get('/products')
@@ -262,6 +272,21 @@ export const HeroSection = () => {
                 <div className="text-muted-text text-xs mt-1">Average Rating</div>
               </div>
             </motion.div>
+
+            {/* Announcement Section */}
+            {announcement && (
+              <motion.div 
+                variants={itemVariants}
+                className="mt-6 border border-border/60 bg-secondary/15 backdrop-blur-md py-3 overflow-hidden relative flex items-center h-10 select-none max-w-lg w-full rounded-none"
+              >
+                <div className="animate-marquee flex gap-8 text-xs font-bold tracking-wider text-primary uppercase">
+                  <span>📢 {announcement}</span>
+                  <span>📢 {announcement}</span>
+                  <span>📢 {announcement}</span>
+                  <span>📢 {announcement}</span>
+                </div>
+              </motion.div>
+            )}
           </div>
 
           {/* RIGHT SIDE FLOATING SHOWCASE */}

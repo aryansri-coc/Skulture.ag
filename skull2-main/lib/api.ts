@@ -6,7 +6,7 @@ import axios, {
 
 const API_BASE_URL = typeof window !== 'undefined'
   ? '/api'
-  : (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api')
+  : (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:5000/api')
 
 // Create Axios instance
 const api: AxiosInstance = axios.create({
@@ -23,7 +23,7 @@ api.interceptors.request.use(
     if (typeof window !== 'undefined') {
       config.baseURL = '/api'
     } else {
-      config.baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api'
+      config.baseURL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:5000/api'
     }
 
     // 2. Strip leading slash from endpoint paths to prevent Axios from resolving relative to root '/'

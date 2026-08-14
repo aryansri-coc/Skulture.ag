@@ -26,6 +26,7 @@ import dashboardRoutes from './routes/dashboard.routes';
 import adminRoutes from './routes/admin.routes';
 import { eventRouter } from './routes/event.routes';
 import shippingRoutes from './routes/shipping.routes';
+import couponRoutes from './routes/coupon.routes';
 import { prisma } from './config/database';
 import { env } from './config/env';
 
@@ -151,6 +152,7 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/events', eventRouter);
 app.use('/api/shipping', shippingRoutes);
+app.use('/api/coupons', couponRoutes);
 
 // 4. Admin Compilation Routes
 app.use('/api/admin', adminRoutes);

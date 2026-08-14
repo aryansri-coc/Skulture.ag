@@ -85,6 +85,11 @@ function CheckoutContent() {
   const [selectedAddressId, setSelectedAddressId] = useState<string>('new')
   const [saveAddressToProfile, setSaveAddressToProfile] = useState(true)
   const [showAllAddresses, setShowAllAddresses] = useState(false)
+  const [couponCode, setCouponCode] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState<any | null>(null)
+  const [couponDiscount, setCouponDiscount] = useState(0)
+  const [couponError, setCouponError] = useState<string | null>(null)
+  const [isValidatingCoupon, setIsValidatingCoupon] = useState(false)
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
@@ -476,7 +481,8 @@ function CheckoutContent() {
       const orderRes = await api.post('/orders', {
         addressId,
         paymentMethod,
-        idempotencyKey
+        idempotencyKey,
+        couponCode: appliedCoupon ? appliedCoupon.code : undefined
       })
       const order = orderRes.data.data
 
@@ -608,10 +614,56 @@ function CheckoutContent() {
   }
 
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return
+    setIsValidatingCoupon(true)
+    setCouponError(null)
+    try {
+      const res = await api.post('/coupons/validate', {
+        code: couponCode.trim(),
+        subtotal
+      })
+      if (res.data?.success && res.data?.data) {
+        setAppliedCoupon(res.data.data.coupon)
+        setCouponDiscount(res.data.data.discountAmount)
+      } else {
+        setCouponError('Invalid coupon response')
+      }
+    } catch (err: any) {
+      console.error(err)
+      setCouponError(getErrorMessage(err, 'Failed to apply coupon.'))
+    } finally {
+      setIsValidatingCoupon(false)
+    }
+  }
+
+  useEffect(() => {
+    if (appliedCoupon) {
+      let discount = 0
+      if (appliedCoupon.discountType === 'PERCENTAGE') {
+        discount = subtotal * (appliedCoupon.discountValue / 100)
+        if (appliedCoupon.maxDiscountAmount !== null) {
+          discount = Math.min(discount, appliedCoupon.maxDiscountAmount)
+        }
+      } else if (appliedCoupon.discountType === 'FIXED') {
+        discount = Math.min(appliedCoupon.discountValue, subtotal)
+      }
+      setCouponDiscount(Number(discount.toFixed(2)))
+      
+      if (subtotal < appliedCoupon.minOrderAmount) {
+        setAppliedCoupon(null)
+        setCouponDiscount(0)
+        setCouponError(`Coupon removed: Minimum order amount of ₹${appliedCoupon.minOrderAmount} is required.`)
+      }
+    }
+  }, [subtotal, appliedCoupon])
+
   const hasDiscount = !!(user?.loyaltyDiscountSet && user?.loyaltyDiscountValue && user.loyaltyDiscountValue > 0)
   const discountRate = hasDiscount ? (user?.loyaltyDiscountValue || 0) : 0
   const discountAmount = hasDiscount ? (subtotal * (discountRate / 100)) : 0
-  const discountedSubtotal = subtotal - discountAmount
+  const totalDiscount = discountAmount + couponDiscount
+  const discountedSubtotal = Math.max(0, subtotal - totalDiscount)
   const tax = isGstEnabled ? (discountedSubtotal * (gstRateVal / 100)) : 0
   const platformFee = platformFeeType === 'PERCENTAGE' ? (discountedSubtotal * (platformFeeVal / 100)) : platformFeeVal
   const codCharge = 0
@@ -1253,6 +1305,54 @@ function CheckoutContent() {
                     ))}
                   </div>
 
+                  {/* Coupon Codes Input */}
+                  <div className="border-t border-border pt-4">
+                    <label className="text-xs font-bold text-secondary-text uppercase tracking-wider block mb-2">Have a Coupon?</label>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        placeholder="e.g. SAVE20"
+                        value={couponCode}
+                        onChange={(e) => {
+                          setCouponCode(e.target.value.toUpperCase())
+                          setCouponError(null)
+                        }}
+                        disabled={isValidatingCoupon || !!appliedCoupon}
+                        className="flex-grow px-3 py-1.5 bg-secondary border border-border focus:border-primary rounded-lg text-primary-text focus:outline-none text-xs transition-all placeholder-muted-text uppercase font-bold"
+                      />
+                      {appliedCoupon ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAppliedCoupon(null)
+                            setCouponDiscount(0)
+                            setCouponCode('')
+                          }}
+                          className="px-3 py-1.5 border border-red-500/30 text-red-500 hover:bg-red-500/10 text-xs font-bold rounded-lg smooth-transition uppercase cursor-pointer"
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={handleApplyCoupon}
+                          disabled={isValidatingCoupon || !couponCode.trim()}
+                          className="px-4 py-1.5 bg-primary text-white hover:bg-primary/90 text-xs font-bold rounded-lg smooth-transition uppercase cursor-pointer disabled:opacity-50"
+                        >
+                          {isValidatingCoupon ? 'Applying...' : 'Apply'}
+                        </button>
+                      )}
+                    </div>
+                    {couponError && (
+                      <p className="text-red-500 text-[10px] font-medium mt-1.5">{couponError}</p>
+                    )}
+                    {appliedCoupon && (
+                      <p className="text-green-500 text-[10px] font-bold mt-1.5">
+                        🎉 Coupon Applied: {appliedCoupon.code} ({appliedCoupon.discountType === 'PERCENTAGE' ? `${appliedCoupon.discountValue}% off` : `₹${appliedCoupon.discountValue} off`})
+                      </p>
+                    )}
+                  </div>
+
                   <div className="border-t border-border pt-4 space-y-3">
                     <div className="flex justify-between text-secondary-text text-xs">
                       <span>Subtotal</span>
@@ -1262,6 +1362,12 @@ function CheckoutContent() {
                       <div className="flex justify-between text-green-500 text-xs font-bold">
                         <span>Loyalty Discount ({discountRate}%)</span>
                         <span>-{formatPrice(discountAmount)}</span>
+                      </div>
+                    )}
+                    {couponDiscount > 0 && (
+                      <div className="flex justify-between text-green-500 text-xs font-bold">
+                        <span>Coupon Discount ({appliedCoupon?.code})</span>
+                        <span>-{formatPrice(couponDiscount)}</span>
                       </div>
                     )}
                     {isGstEnabled && (

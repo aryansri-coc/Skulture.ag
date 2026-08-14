@@ -203,6 +203,8 @@ model Order {
   payments      Payment[]
   inquiries     Inquiry[]
   idempotencyKey String?              @unique
+  couponId       String?
+  coupon         Coupon?              @relation(fields: [couponId], references: [id])
 }
 
 model OrderItem {
@@ -345,6 +347,7 @@ model Settings {
   returnAddress     String   @default("123 Maker Street, Print City, Filament State, 12345")
   loyaltyMinDiscount Float   @default(15.0)
   loyaltyMaxDiscount Float   @default(25.0)
+  announcement      String?  @default("Use FREEDOM26 to get 26% off on all products!")
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
@@ -468,5 +471,28 @@ model AlertLog {
   stack     String?  @db.Text
   timestamp DateTime @default(now())
 }
+
+model Coupon {
+  id                String             @id @default(cuid())
+  code              String             @unique
+  discountType      CouponDiscountType @default(PERCENTAGE)
+  discountValue     Float
+  maxDiscountAmount Float?
+  minOrderAmount    Float              @default(0.0)
+  startDate         DateTime           @default(now())
+  endDate           DateTime?
+  usageLimit        Int?
+  usedCount         Int                @default(0)
+  isActive          Boolean            @default(true)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  orders            Order[]
+}
+
+enum CouponDiscountType {
+  PERCENTAGE
+  FIXED
+}
+
 
 

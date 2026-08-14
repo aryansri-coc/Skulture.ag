@@ -14,6 +14,8 @@ import { useTags } from '@/hooks/useProducts'
 import { Plus, Edit2, Trash2, Search, Loader2, X, AlertTriangle, Upload, Download } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
 import api from '@/lib/api'
+import { ProductTemplateEditor } from '@/components/admin/ProductTemplateEditor'
+
 
 const PREDEFINED_KEYS = ['Material', 'Dimensions', 'Height', 'Weight', 'Finish', 'Layer Height', 'Scale', 'Color']
 
@@ -205,6 +207,8 @@ export default function AdminProducts() {
   const [manualUrl, setManualUrl] = useState('')
   const [isUploading, setIsUploading] = useState(false)
   const [isDragActive, setIsDragActive] = useState(false)
+  const [isTemplateEditorOpen, setIsTemplateEditorOpen] = useState(false)
+
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault()
@@ -737,7 +741,7 @@ export default function AdminProducts() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="relative w-full max-w-lg bg-popover border border-border p-6 shadow-2xl z-10 space-y-6 max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-4xl bg-popover border border-border p-6 shadow-2xl z-10 space-y-6 max-h-[92vh] overflow-y-auto"
             >
               <div className="flex justify-between items-center pb-3 border-b border-border">
                 <h3 className="font-bold text-sm uppercase tracking-widest text-primary-text">
@@ -751,7 +755,10 @@ export default function AdminProducts() {
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+              <form onSubmit={handleSubmit} className="space-y-6 text-xs">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                  {/* Left Column: Core Info & Pricing */}
+                  <div className="space-y-5">
                 {/* Product Name */}
                 <div className="space-y-1.5">
                   <label className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">Product Name</label>
@@ -776,7 +783,7 @@ export default function AdminProducts() {
                   />
                 </div>
 
-                <div className="grid grid-cols-4 gap-4">
+                    <div className="grid grid-cols-2 gap-4">
                   {/* Price */}
                   <div className="space-y-1.5">
                     <label className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">Price (₹)</label>
@@ -919,7 +926,11 @@ export default function AdminProducts() {
                   </div>
                 </div>
 
-                {/* Product Specifications Section */}
+                  </div>
+
+                  {/* Right Column: Media, Variants & Specs */}
+                  <div className="space-y-5">
+                    {/* Product Specifications Section */}
                 <div className="border-t border-border/60 pt-4 space-y-3">
                   <div className="flex justify-between items-center">
                     <label className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">Product Specifications</label>
@@ -1020,9 +1031,18 @@ export default function AdminProducts() {
                 {/* Product Images - Premium Multiple Image Upload Manager */}
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <label className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                      Product Images ({formData.images.length}/6)
-                    </label>
+                    <div className="flex items-center gap-3">
+                      <label className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">
+                        Product Images ({formData.images.length}/6)
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsTemplateEditorOpen(true)}
+                        className="px-2.5 py-1 bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-white smooth-transition text-[9px] font-bold uppercase tracking-wider rounded cursor-pointer"
+                      >
+                        Create with Template
+                      </button>
+                    </div>
                     <span className="text-[9px] text-muted-text uppercase tracking-wider">
                       First image is primary
                     </span>
@@ -1405,8 +1425,11 @@ export default function AdminProducts() {
                   <p className="text-[9px] text-muted-text">Controls the exact position (1 to 10) in the storefront Best Sellers grid.</p>
                 </div>
 
+                  </div> {/* End Right Column */}
+                </div> {/* End Grid */}
+
                 {/* Submit button */}
-                <div className="pt-4 flex justify-end gap-3">
+                <div className="pt-4 flex justify-end gap-3 border-t border-border">
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
@@ -1536,6 +1559,20 @@ export default function AdminProducts() {
             </motion.div>
           </div>
         )}
+
+        <ProductTemplateEditor
+          isOpen={isTemplateEditorOpen}
+          onClose={() => setIsTemplateEditorOpen(false)}
+          onSave={(imgUrl) => {
+            setFormData(prev => ({
+              ...prev,
+              images: [...prev.images, imgUrl]
+            }))
+          }}
+          defaultName={formData.name}
+          defaultDescription={formData.description}
+          defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
+        />
       </AnimatePresence>
     </AdminLayout>
   )

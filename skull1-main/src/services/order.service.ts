@@ -16,11 +16,13 @@ import logger from '../utils/logger';
 import { generateOrderNumber } from '../utils/generateOrderNumber';
 import { razorpay } from '../config/razorpay';
 import { ShippingService } from './shipping.service';
+import { CouponService } from './coupon.service';
 
 const orderRepository = new OrderRepository();
 const cartRepository = new CartRepository();
 const productRepository = new ProductRepository();
 const shippingService = new ShippingService();
+const couponService = new CouponService();
 
 export class OrderService {
   async getOrderById(userId: string, orderId: string, isAdmin: boolean = false): Promise<OrderResponseDTO> {
@@ -58,7 +60,7 @@ export class OrderService {
     };
   }
 
-  async createOrder(userId: string, addressId: string, paymentMethod: string = 'CARD', idempotencyKey?: string): Promise<any> {
+  async createOrder(userId: string, addressId: string, paymentMethod: string = 'CARD', idempotencyKey?: string, couponCode?: string): Promise<any> {
     // Check idempotency key outside transaction first
     if (idempotencyKey) {
       const existingOrder = await prisma.order.findUnique({
@@ -221,10 +223,29 @@ export class OrderService {
         });
 
         const orderSubtotal = totalAmount; // original items subtotal
-        let discountAmount = 0;
+        let loyaltyDiscountAmount = 0;
         if (user && user.loyaltyDiscountSet && user.loyaltyDiscountValue > 0) {
-          discountAmount = orderSubtotal * (user.loyaltyDiscountValue / 100);
+          loyaltyDiscountAmount = orderSubtotal * (user.loyaltyDiscountValue / 100);
         }
+
+        let couponDiscountAmount = 0;
+        let couponId = null;
+
+        if (couponCode) {
+          const validation = await couponService.validateCoupon(couponCode, orderSubtotal);
+          couponDiscountAmount = validation.discountAmount;
+          couponId = validation.coupon.id;
+
+          // Increment coupon usedCount
+          await tx.coupon.update({
+            where: { id: couponId },
+            data: {
+              usedCount: { increment: 1 }
+            }
+          });
+        }
+
+        const discountAmount = loyaltyDiscountAmount + couponDiscountAmount;
         const discountedSubtotal = Math.max(0, orderSubtotal - discountAmount);
 
         // Dynamic settings-driven GST calculation
@@ -278,6 +299,7 @@ export class OrderService {
             paymentStatus: PaymentStatus.PENDING,
             paymentMethod,
             idempotencyKey: idempotencyKey || null,
+            couponId: couponId || null,
             items: {
               create: items.map((item) => ({
                 productId: item.productId,

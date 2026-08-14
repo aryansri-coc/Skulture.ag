@@ -8,7 +8,7 @@ import { useRouter } from 'next/navigation'
 
 import { AdminHeader } from './AdminHeader'
 
-export function AdminLayout({ children }: { children: ReactNode }) {
+export function AdminLayout({ children, title }: { children: ReactNode; title?: string }) {
   const { isAdmin, isLoading } = useAuth()
   const router = useRouter()
   const [isSidebarOpen, setIsSidebarOpen] = useState(true)

@@ -16,6 +16,8 @@ import { adminDashboardRouter } from './dashboard.routes';
 import { adminEventRouter } from './event.routes';
 import adminMonitoringRouter from './monitoring.routes';
 
+import { adminCouponRouter } from './coupon.routes';
+
 const router = Router();
 const controller = new AdminController();
 
@@ -49,5 +51,6 @@ router.use('/inquiries', adminInquiryRouter);
 router.use('/dashboard', adminDashboardRouter);
 router.use('/events', adminEventRouter);
 router.use('/monitoring', adminMonitoringRouter);
+router.use('/coupons', adminCouponRouter);
 
 export default router;
