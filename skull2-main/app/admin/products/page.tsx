@@ -1302,7 +1302,7 @@ export default function AdminProducts() {
                             <div className="flex items-center gap-2">
                               <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/*,.heic,.heif"
                                 multiple
                                 id={`variant-upload-${vIdx}`}
                                 className="hidden"
@@ -1321,7 +1321,8 @@ export default function AdminProducts() {
                                   setFormData({ ...formData, variants: newVariants })
 
                                   for (const file of filesToUpload) {
-                                    if (!file.type.startsWith('image/')) continue
+                                    const isImageFile = file.type.startsWith('image/') || ['.heic', '.heif'].some(ext => file.name.toLowerCase().endsWith(ext))
+                                    if (!isImageFile) continue
                                     try {
                                       const uploadFormData = new FormData()
                                       uploadFormData.append('file', file)
