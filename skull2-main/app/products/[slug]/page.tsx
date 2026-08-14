@@ -757,7 +757,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                             {formatPrice(currentFinalPrice)}
                           </span>
                           <span className="text-xl text-muted-text line-through font-semibold">
-                            {formatPrice(currentOriginalPrice)}
+                            {formatPrice(
+                              sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice
+                                ? sanitizedProduct.compareAtPrice
+                                : currentOriginalPrice
+                            )}
                           </span>
                         </>
                       ) : sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice ? (
