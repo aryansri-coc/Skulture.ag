@@ -208,6 +208,7 @@ export default function AdminProducts() {
   const [isUploading, setIsUploading] = useState(false)
   const [isDragActive, setIsDragActive] = useState(false)
   const [isTemplateEditorOpen, setIsTemplateEditorOpen] = useState(false)
+  const [variantTemplateIdx, setVariantTemplateIdx] = useState<number | null>(null)
 
 
   const handleDrag = (e: React.DragEvent) => {
@@ -1262,9 +1263,18 @@ export default function AdminProducts() {
 
                           {/* Variant Images */}
                           <div className="space-y-1.5">
-                            <label className="block text-[8px] font-bold text-muted-text uppercase tracking-wider">
-                              Variant Images ({variant.images?.length || 0}/6)
-                            </label>
+                            <div className="flex justify-between items-center mb-1">
+                              <label className="block text-[8px] font-bold text-muted-text uppercase tracking-wider">
+                                Variant Images ({variant.images?.length || 0}/6)
+                              </label>
+                              <button
+                                type="button"
+                                onClick={() => setVariantTemplateIdx(vIdx)}
+                                className="px-2 py-0.5 bg-primary/10 border border-primary/20 text-primary hover:bg-primary hover:text-white smooth-transition text-[8px] font-bold uppercase tracking-wider rounded cursor-pointer"
+                              >
+                                Edit with Template
+                              </button>
+                            </div>
 
                             {/* Paste URL */}
                             <div className="flex gap-1.5">
@@ -1571,6 +1581,23 @@ export default function AdminProducts() {
             }))
           }}
           defaultName={formData.name}
+          defaultDescription={formData.description}
+          defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
+        />
+
+        <ProductTemplateEditor
+          isOpen={variantTemplateIdx !== null}
+          onClose={() => setVariantTemplateIdx(null)}
+          onSave={(imgUrl) => {
+            if (variantTemplateIdx === null) return
+            setFormData(prev => {
+              const updated = [...prev.variants]
+              updated[variantTemplateIdx].images = [...(updated[variantTemplateIdx].images || []), imgUrl]
+              return { ...prev, variants: updated }
+            })
+            setVariantTemplateIdx(null)
+          }}
+          defaultName={variantTemplateIdx !== null ? `${formData.name} - ${formData.variants[variantTemplateIdx]?.name || ''}` : ''}
           defaultDescription={formData.description}
           defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
         />
