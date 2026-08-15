@@ -219,7 +219,7 @@ export const mockProducts: ExtendedProduct[] = [
   }
 ]
 
-export const sanitizeProducts = (products: Product[], expandVariants: boolean = true): ExtendedProduct[] => {
+export const sanitizeProducts = (products: Product[], expandVariants: boolean = false): ExtendedProduct[] => {
   if (!products || products.length === 0) {
     return []
   }

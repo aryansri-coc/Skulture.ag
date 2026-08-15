@@ -16,7 +16,7 @@ export const QuickBrowseSection = () => {
   const { data: categories = [], isLoading: loadingCategories } = useCategories()
   const { data: tags = [], isLoading: loadingTags } = useTags()
 
-  const products = useMemo(() => sanitizeProducts(rawProducts, true), [rawProducts])
+  const products = useMemo(() => sanitizeProducts(rawProducts, false), [rawProducts])
   const parentProducts = useMemo(() => sanitizeProducts(rawProducts, false), [rawProducts])
 
   // Handle main tab changes to reset subfilter
