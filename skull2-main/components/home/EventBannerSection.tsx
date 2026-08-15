@@ -229,7 +229,14 @@ export function EventBannerSection() {
                             <div className="overflow-hidden flex-1 text-xs">
                               <p className="font-bold text-[11px] text-white truncate group-hover:text-primary smooth-transition leading-tight">{prod.name}</p>
                               <p className="text-[9px] text-slate-400 capitalize mt-0.5">{prod.category?.name || 'Category'}</p>
-                              <p className="text-xs font-black text-primary mt-1">₹{prod.price}</p>
+                              <div className="flex items-baseline gap-1.5 mt-1">
+                                <span className="font-black text-primary">
+                                  ₹{Math.round(prod.price * (1 - (currentEvent.discountPercentage || 0) / 100))}
+                                </span>
+                                <span className="text-[10px] text-slate-400 line-through">
+                                  ₹{prod.price}
+                                </span>
+                              </div>
                             </div>
                           </Link>
                         )
