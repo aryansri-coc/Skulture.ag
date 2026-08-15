@@ -102,8 +102,13 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                       {formatPrice(product.eventPromo.discountedPrice)}
                     </span>
                     <span className="text-xs text-muted-text line-through font-medium leading-none">
-                      {formatPrice(product.price)}
+                      {formatPrice(
+                        product.compareAtPrice && product.compareAtPrice > product.price
+                          ? product.compareAtPrice
+                          : product.price
+                      )}
                     </span>
+                    <span className="text-secondary-text text-[10px]">per unit</span>
                   </div>
                 ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
                   <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -116,11 +121,15 @@ export const ProductCard = ({ product }: ProductCardProps) => {
                     <span className="text-xs text-muted-text line-through font-medium leading-none">
                       {formatPrice(product.compareAtPrice)}
                     </span>
+                    <span className="text-secondary-text text-[10px]">per unit</span>
                   </div>
                 ) : (
-                  <span className="text-lg font-bold text-primary-text leading-none">
-                    {formatPrice(product.price)}
-                  </span>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="text-lg font-bold text-primary-text leading-none">
+                      {formatPrice(product.price)}
+                    </span>
+                    <span className="text-secondary-text text-[10px]">per unit</span>
+                  </div>
                 )}
               </div>
               <span className="text-xs bg-secondary text-secondary-text px-3 py-1 rounded-full">

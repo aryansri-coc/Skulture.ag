@@ -267,8 +267,13 @@ export const TrendingProductsSection = () => {
                             {formatPrice(product.eventPromo.discountedPrice)}
                           </span>
                           <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
-                            {formatPrice(product.price)}
+                            {formatPrice(
+                              product.compareAtPrice && product.compareAtPrice > product.price
+                                ? product.compareAtPrice
+                                : product.price
+                            )}
                           </span>
+                          <span className="text-secondary-text text-[10px]">per unit</span>
                         </div>
                       ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
                         <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -278,11 +283,15 @@ export const TrendingProductsSection = () => {
                           <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(product.compareAtPrice)}
                           </span>
+                          <span className="text-secondary-text text-[10px]">per unit</span>
                         </div>
                       ) : (
-                        <span className="text-primary-text font-extrabold text-sm sm:text-xl leading-none">
-                          {formatPrice(product.price)}
-                        </span>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-primary-text font-extrabold text-sm sm:text-xl leading-none">
+                            {formatPrice(product.price)}
+                          </span>
+                          <span className="text-secondary-text text-[10px]">per unit</span>
+                        </div>
                       )}
                     </div>
                     <button
@@ -432,8 +441,13 @@ export const TrendingProductsSection = () => {
                             {formatPrice(selectedProduct.eventPromo.discountedPrice)}
                           </span>
                           <span className="text-xs text-muted-text line-through font-medium leading-none">
-                            {formatPrice(selectedProduct.price)}
+                            {formatPrice(
+                              selectedProduct.compareAtPrice && selectedProduct.compareAtPrice > selectedProduct.price
+                                ? selectedProduct.compareAtPrice
+                                : selectedProduct.price
+                            )}
                           </span>
+                          <span className="text-secondary-text text-[12px]">per unit</span>
                         </div>
                       ) : selectedProduct.compareAtPrice && selectedProduct.compareAtPrice > selectedProduct.price ? (
                         <div className="flex items-baseline gap-1.5 flex-wrap">
@@ -443,11 +457,15 @@ export const TrendingProductsSection = () => {
                           <span className="text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(selectedProduct.compareAtPrice)}
                           </span>
+                          <span className="text-secondary-text text-[12px]">per unit</span>
                         </div>
                       ) : (
-                        <span className="text-2xl font-extrabold text-primary-text leading-none">
-                          {formatPrice(selectedProduct.price)}
-                        </span>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-2xl font-extrabold text-primary-text leading-none">
+                            {formatPrice(selectedProduct.price)}
+                          </span>
+                          <span className="text-secondary-text text-[12px]">per unit</span>
+                        </div>
                       )}
                     </div>
                     <button
