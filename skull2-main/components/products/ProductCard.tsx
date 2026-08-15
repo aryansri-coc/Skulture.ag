@@ -140,7 +140,13 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             </div>
             {product.eventPromo && (
               <div className="text-[9px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
-                {product.eventPromo.discountPercentage}% OFF — Under {product.eventPromo.eventTitle}
+                {(() => {
+                  const comparePrice = product.compareAtPrice && product.compareAtPrice > product.price
+                    ? product.compareAtPrice
+                    : product.price;
+                  const discountPct = Math.round(((comparePrice - product.eventPromo.discountedPrice) / comparePrice) * 100);
+                  return `${discountPct}% OFF — UNDER ${product.eventPromo.eventTitle}`;
+                })()}
               </div>
             )}
           </div>

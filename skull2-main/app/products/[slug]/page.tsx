@@ -784,7 +784,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                     </div>
                     {sanitizedProduct.eventPromo ? (
                       <span className="text-xs bg-green-500/10 text-green-500 border border-green-500/20 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider w-max mt-1">
-                        {sanitizedProduct.eventPromo.discountPercentage}% OFF — Under {sanitizedProduct.eventPromo.eventTitle}
+                        {(() => {
+                          const comparePrice = sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice
+                            ? sanitizedProduct.compareAtPrice
+                            : currentOriginalPrice;
+                          const discountPct = Math.round(((comparePrice - currentFinalPrice) / comparePrice) * 100);
+                          return `${discountPct}% OFF — UNDER ${sanitizedProduct.eventPromo.eventTitle}`;
+                        })()}
                       </span>
                     ) : sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice ? (
                       <span className="text-xs bg-green-500/10 text-green-500 border border-green-500/20 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider w-max mt-1">

@@ -234,7 +234,7 @@ export function EventBannerSection() {
                                   ₹{Math.round(prod.price * (1 - (currentEvent.discountPercentage || 0) / 100))}
                                 </span>
                                 <span className="text-[10px] text-slate-400 line-through">
-                                  ₹{prod.price}
+                                  ₹{prod.compareAtPrice && prod.compareAtPrice > prod.price ? prod.compareAtPrice : prod.price}
                                 </span>
                               </div>
                             </div>

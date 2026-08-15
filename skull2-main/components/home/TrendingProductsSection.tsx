@@ -304,7 +304,13 @@ export const TrendingProductsSection = () => {
                   </div>
                   {product.eventPromo ? (
                     <div className="text-[8px] sm:text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
-                      {product.eventPromo.discountPercentage}% OFF — Under {product.eventPromo.eventTitle}
+                      {(() => {
+                        const comparePrice = product.compareAtPrice && product.compareAtPrice > product.price
+                          ? product.compareAtPrice
+                          : product.price;
+                        const discountPct = Math.round(((comparePrice - product.eventPromo.discountedPrice) / comparePrice) * 100);
+                        return `${discountPct}% OFF — UNDER ${product.eventPromo.eventTitle}`;
+                      })()}
                     </div>
                   ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
                     <div className="text-[8px] sm:text-[10px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
@@ -481,7 +487,13 @@ export const TrendingProductsSection = () => {
                   </div>
                   {selectedProduct.eventPromo ? (
                     <div className="text-[11px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
-                      {selectedProduct.eventPromo.discountPercentage}% OFF — Under {selectedProduct.eventPromo.eventTitle}
+                      {(() => {
+                        const comparePrice = selectedProduct.compareAtPrice && selectedProduct.compareAtPrice > selectedProduct.price
+                          ? selectedProduct.compareAtPrice
+                          : selectedProduct.price;
+                        const discountPct = Math.round(((comparePrice - selectedProduct.eventPromo.discountedPrice) / comparePrice) * 100);
+                        return `${discountPct}% OFF — UNDER ${selectedProduct.eventPromo.eventTitle}`;
+                      })()}
                     </div>
                   ) : selectedProduct.compareAtPrice && selectedProduct.compareAtPrice > selectedProduct.price ? (
                     <div className="text-[11px] text-green-500 font-bold uppercase tracking-wider mt-0.5">
