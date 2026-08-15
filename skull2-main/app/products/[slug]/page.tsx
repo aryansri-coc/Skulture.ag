@@ -53,7 +53,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     })
   }
   const sanitizedProduct = useMemo(() => {
-    return product ? sanitizeProducts([product])[0] : null
+    return product ? sanitizeProducts([product], false)[0] : null
   }, [product])
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
@@ -134,7 +134,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
   useEffect(() => {
     if (sanitizedProduct?.variants && sanitizedProduct.variants.length > 0) {
-      setSelectedVariant(sanitizedProduct.variants[0]);
+      const urlVariantId = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('variant') : null;
+      const found = urlVariantId ? sanitizedProduct.variants.find((v: any) => v.id === urlVariantId) : null;
+      setSelectedVariant(found || sanitizedProduct.variants[0]);
     } else {
       setSelectedVariant(null);
     }

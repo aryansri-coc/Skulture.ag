@@ -3,6 +3,7 @@ import { HeroSection } from '@/components/home/HeroSection'
 import { EventBannerSection } from '@/components/home/EventBannerSection'
 
 import { TrendingProductsSection } from '@/components/home/TrendingProductsSection'
+import { QuickBrowseSection } from '@/components/home/QuickBrowseSection'
 import { ShopByCategorySection } from '@/components/home/ShopByCategorySection'
 import { BestSellersSection } from '@/components/home/BestSellersSection'
 import { NewArrivalsSection } from '@/components/home/NewArrivalsSection'
@@ -18,6 +19,7 @@ export default function HomePage() {
       <EventBannerSection />
 
       <TrendingProductsSection />
+      <QuickBrowseSection />
       <BestSellersSection />
       <ShopByCategorySection />
       <NewArrivalsSection />

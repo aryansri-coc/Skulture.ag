@@ -262,23 +262,23 @@ export const TrendingProductsSection = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col">
                       {product.eventPromo ? (
-                        <>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-primary font-extrabold text-sm sm:text-xl leading-none">
+                            {formatPrice(product.eventPromo.discountedPrice)}
+                          </span>
                           <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(product.price)}
                           </span>
-                          <span className="text-primary font-extrabold text-sm sm:text-xl mt-1 leading-none">
-                            {formatPrice(product.eventPromo.discountedPrice)}
-                          </span>
-                        </>
+                        </div>
                       ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
-                        <>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-primary font-extrabold text-sm sm:text-xl leading-none">
+                            {formatPrice(product.price)}
+                          </span>
                           <span className="text-[10px] sm:text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(product.compareAtPrice)}
                           </span>
-                          <span className="text-primary font-extrabold text-sm sm:text-xl mt-1 leading-none">
-                            {formatPrice(product.price)}
-                          </span>
-                        </>
+                        </div>
                       ) : (
                         <span className="text-primary-text font-extrabold text-sm sm:text-xl leading-none">
                           {formatPrice(product.price)}
@@ -427,23 +427,23 @@ export const TrendingProductsSection = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col">
                       {selectedProduct.eventPromo ? (
-                        <>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-2xl font-extrabold text-primary leading-none">
+                            {formatPrice(selectedProduct.eventPromo.discountedPrice)}
+                          </span>
                           <span className="text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(selectedProduct.price)}
                           </span>
-                          <span className="text-2xl font-extrabold text-primary mt-1 leading-none">
-                            {formatPrice(selectedProduct.eventPromo.discountedPrice)}
-                          </span>
-                        </>
+                        </div>
                       ) : selectedProduct.compareAtPrice && selectedProduct.compareAtPrice > selectedProduct.price ? (
-                        <>
+                        <div className="flex items-baseline gap-1.5 flex-wrap">
+                          <span className="text-2xl font-extrabold text-primary leading-none">
+                            {formatPrice(selectedProduct.price)}
+                          </span>
                           <span className="text-xs text-muted-text line-through font-medium leading-none">
                             {formatPrice(selectedProduct.compareAtPrice)}
                           </span>
-                          <span className="text-2xl font-extrabold text-primary mt-1 leading-none">
-                            {formatPrice(selectedProduct.price)}
-                          </span>
-                        </>
+                        </div>
                       ) : (
                         <span className="text-2xl font-extrabold text-primary-text leading-none">
                           {formatPrice(selectedProduct.price)}

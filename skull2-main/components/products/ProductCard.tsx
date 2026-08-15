@@ -97,24 +97,24 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
                 {product.eventPromo ? (
-                  <>
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
+                    <span className="text-lg font-bold text-primary leading-none">
+                      {formatPrice(product.eventPromo.discountedPrice)}
+                    </span>
                     <span className="text-xs text-muted-text line-through font-medium leading-none">
                       {formatPrice(product.price)}
                     </span>
-                    <span className="text-lg font-bold text-primary mt-1 leading-none">
-                      {formatPrice(product.eventPromo.discountedPrice)}
-                    </span>
-                  </>
+                  </div>
                 ) : product.compareAtPrice && product.compareAtPrice > product.price ? (
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="flex items-baseline gap-1.5 flex-wrap">
                     <span className="text-xs text-green-600 dark:text-green-400 font-bold flex items-center gap-0.5">
                       ↓{Math.round(((product.compareAtPrice - product.price) / product.compareAtPrice) * 100)}%
                     </span>
-                    <span className="text-xs text-muted-text line-through font-medium leading-none">
-                      {formatPrice(product.compareAtPrice)}
-                    </span>
                     <span className="text-lg font-bold text-primary-text leading-none">
                       {formatPrice(product.price)}
+                    </span>
+                    <span className="text-xs text-muted-text line-through font-medium leading-none">
+                      {formatPrice(product.compareAtPrice)}
                     </span>
                   </div>
                 ) : (
