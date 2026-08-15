@@ -283,7 +283,7 @@ export const sanitizeProducts = (products: Product[], expandVariants: boolean = 
         };
 
     if (expandVariants && variants.length > 0) {
-      variants.forEach((v) => {
+      variants.forEach((v: any) => {
         const variantImage = v.images && v.images.length > 0 ? v.images[0] : primaryImg;
         const variantImages = v.images && v.images.length > 0 ? v.images : imageUrls;
         
