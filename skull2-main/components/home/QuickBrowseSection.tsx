@@ -9,23 +9,27 @@ import { ArrowRight, Sparkles, LayoutGrid, Tags, Flame } from 'lucide-react'
 import Link from 'next/link'
 
 export const QuickBrowseSection = () => {
-  const [activeTab, setActiveTab] = useState<'category' | 'theme' | 'bestseller'>('category')
+  const [activeTab, setActiveTab] = useState<'collection' | 'category' | 'theme'>('collection')
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>('all')
 
   const { data: rawProducts = [], isLoading: loadingProducts } = useProducts({ limit: 100 })
   const { data: categories = [], isLoading: loadingCategories } = useCategories()
   const { data: tags = [], isLoading: loadingTags } = useTags()
 
-  const products = useMemo(() => sanitizeProducts(rawProducts), [rawProducts])
+  const products = useMemo(() => sanitizeProducts(rawProducts, true), [rawProducts])
+  const parentProducts = useMemo(() => sanitizeProducts(rawProducts, false), [rawProducts])
 
   // Handle main tab changes to reset subfilter
-  const handleTabChange = (tab: 'category' | 'theme' | 'bestseller') => {
+  const handleTabChange = (tab: 'collection' | 'category' | 'theme') => {
     setActiveTab(tab)
     setSelectedSubFilter('all')
   }
 
   // Memoized sub-filter list based on active tab
   const subFilters = useMemo(() => {
+    if (activeTab === 'collection') {
+      return [{ name: 'All Collections', value: 'all' }]
+    }
     if (activeTab === 'category') {
       const activeCats = categories.filter((cat: any) => cat.slug !== 'custom-orders')
       return [{ name: 'All Categories', value: 'all' }, ...activeCats.map((cat: any) => ({ name: cat.name, value: cat.slug }))]
@@ -33,11 +37,21 @@ export const QuickBrowseSection = () => {
     if (activeTab === 'theme') {
       return [{ name: 'All Themes', value: 'all' }, ...tags.map((tag: any) => ({ name: tag.name, value: tag.slug }))]
     }
-    return [{ name: 'All Best Sellers', value: 'all' }]
+    return [{ name: 'All', value: 'all' }]
   }, [activeTab, categories, tags])
 
   // Filtered products list
   const filteredProducts = useMemo(() => {
+    if (activeTab === 'collection') {
+      // Show parent products that have variants (i.e. actual collections)
+      let list = parentProducts.filter((p) => p.variants && p.variants.length > 0)
+      // Fallback to all parent products if no variants exist
+      if (list.length === 0) {
+        list = parentProducts
+      }
+      return list.slice(0, 8)
+    }
+
     let list = [...products]
 
     if (activeTab === 'category') {
@@ -59,22 +73,19 @@ export const QuickBrowseSection = () => {
         // By default show products that have tags if theme is selected
         list = list.filter((p) => p.tags && p.tags.length > 0)
       }
-    } else if (activeTab === 'bestseller') {
-      list = list.filter((p) => p.bestSellerOrder && p.bestSellerOrder > 0)
-      list.sort((a, b) => (a.bestSellerOrder || 99) - (b.bestSellerOrder || 99))
     }
 
     return list.slice(0, 8)
-  }, [products, activeTab, selectedSubFilter])
+  }, [products, parentProducts, activeTab, selectedSubFilter])
 
   const exploreMoreLink = useMemo(() => {
+    if (activeTab === 'collection') {
+      return '/products'
+    }
     if (activeTab === 'category') {
       return selectedSubFilter !== 'all' ? `/products?category=${selectedSubFilter}` : '/products'
     }
-    if (activeTab === 'theme') {
-      return selectedSubFilter !== 'all' ? `/products?tag=${selectedSubFilter}` : '/products'
-    }
-    return '/products?filter=bestsellers'
+    return selectedSubFilter !== 'all' ? `/products?tag=${selectedSubFilter}` : '/products'
   }, [activeTab, selectedSubFilter])
 
   const isLoading = loadingProducts || loadingCategories || loadingTags
@@ -92,13 +103,24 @@ export const QuickBrowseSection = () => {
             <h3 className="heading-2 text-primary-text">Quick Surf</h3>
           </div>
           <p className="text-secondary-text max-w-md">
-            Instantly filter and discover our prints by your favorite themes, categories, or overall best sellers right from here.
+            Instantly filter and discover our prints by collections, categories, or favorite themes right from here.
           </p>
         </div>
 
         {/* Main Tabs Selection */}
         <div className="flex justify-center mb-8">
           <div className="flex p-1.5 bg-secondary/40 backdrop-blur-md border border-border/80 rounded-2xl gap-1">
+            <button
+              onClick={() => handleTabChange('collection')}
+              className={`flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                activeTab === 'collection'
+                  ? 'bg-primary text-white shadow-lg'
+                  : 'text-secondary-text hover:text-primary-text hover:bg-secondary/40'
+              }`}
+            >
+              <Flame className="w-4 h-4" />
+              Shop by Collection
+            </button>
             <button
               onClick={() => handleTabChange('category')}
               className={`flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
@@ -120,17 +142,6 @@ export const QuickBrowseSection = () => {
             >
               <Tags className="w-4 h-4" />
               Shop by Theme
-            </button>
-            <button
-              onClick={() => handleTabChange('bestseller')}
-              className={`flex items-center gap-2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
-                activeTab === 'bestseller'
-                  ? 'bg-primary text-white shadow-lg'
-                  : 'text-secondary-text hover:text-primary-text hover:bg-secondary/40'
-              }`}
-            >
-              <Flame className="w-4 h-4" />
-              Best Sellers
             </button>
           </div>
         </div>
