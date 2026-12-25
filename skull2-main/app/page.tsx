@@ -1,8 +1,8 @@
 import { Navbar } from '@/components/layout/Navbar'
 import { HeroSection } from '@/components/home/HeroSection'
 import { EventBannerSection } from '@/components/home/EventBannerSection'
-
 import { TrendingProductsSection } from '@/components/home/TrendingProductsSection'
+import { ProductionPipelineSection } from '@/components/home/ProductionPipelineSection'
 import { QuickBrowseSection } from '@/components/home/QuickBrowseSection'
 import { ShopByCategorySection } from '@/components/home/ShopByCategorySection'
 import { BestSellersSection } from '@/components/home/BestSellersSection'
@@ -19,6 +19,7 @@ export default function HomePage() {
       <EventBannerSection />
 
       <TrendingProductsSection />
+      <ProductionPipelineSection />
       <QuickBrowseSection />
       <BestSellersSection />
       <ShopByCategorySection />
@@ -29,5 +30,3 @@ export default function HomePage() {
     </main>
   )
 }
-
-

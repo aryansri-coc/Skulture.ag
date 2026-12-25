@@ -39,14 +39,6 @@ api.interceptors.request.use(
       }
     }
 
-    // 4. Add timestamp cache-buster for GET requests to prevent CDN/browser caching
-    if (config.method === 'get') {
-      config.params = {
-        ...config.params,
-        _t: Date.now()
-      }
-    }
-
     return config
   },
   (error: AxiosError) => Promise.reject(error)
@@ -152,4 +144,3 @@ api.interceptors.response.use(
 
 export default api
 export { api }
-

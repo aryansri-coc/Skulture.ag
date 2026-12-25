@@ -11,7 +11,7 @@ export function BestSellersSection() {
   const { formatPrice } = useSettings()
 
   // Fetch products from database
-  const { data: serverProducts = [] } = useProducts()
+  const { data: serverProducts = [] } = useProducts({ limit: 100 })
   const activeProductsSource = serverProducts.length > 0 ? serverProducts : mockProducts
   const sanitizedServer = sanitizeProducts(activeProductsSource)
     .filter(p => p.image && !p.image.includes('placeholder.jpg'))

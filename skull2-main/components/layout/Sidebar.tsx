@@ -149,7 +149,7 @@ export const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
                 <div className="flex flex-col max-h-56 overflow-y-auto">
                   {categories.map((cat: any) => (
                     <Link
-                      key={cat.id}
+                      key={cat.id || cat.slug || cat.name}
                       href={`/products?category=${encodeURIComponent(cat.slug)}`}
                       onClick={onClose}
                       className="px-6 py-2.5 hover:bg-secondary/60 text-secondary-text hover:text-primary transition-colors font-medium flex justify-between items-center"

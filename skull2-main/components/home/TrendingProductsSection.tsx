@@ -11,6 +11,7 @@ import { queryKeys } from '@/lib/queryKeys'
 import { ENDPOINTS } from '@/lib/constants'
 import { mockProducts, ExtendedProduct, sanitizeProducts } from '@/lib/mockProducts'
 import { useSettings } from '@/context/SettingsContext'
+import { useProducts } from '@/hooks/useProducts'
 
 export const TrendingProductsSection = () => {
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -18,15 +19,8 @@ export const TrendingProductsSection = () => {
   const [selectedProduct, setSelectedProduct] = useState<ExtendedProduct | null>(null)
   const { formatPrice } = useSettings()
 
-  // Fetch featured products from API
-  const { data: serverProducts = [], isLoading } = useQuery({
-    queryKey: queryKeys.featured(),
-    queryFn: async () => {
-      const response = await api.get<{ data: Product[] }>(ENDPOINTS.FEATURED_PRODUCTS)
-      return response.data.data || []
-    },
-    retry: false
-  })
+  // Use consolidated cached products from TanStack Query
+  const { data: serverProducts = [], isLoading } = useProducts({ limit: 100 })
 
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)

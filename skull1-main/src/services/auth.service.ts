@@ -443,7 +443,8 @@ export class AuthService {
       return formatAuthResponse(user, token);
     } catch (error: any) {
       logger.error('Error during Google OAuth process:', error);
-      throw new AppError(400, `Google login failed: ${error.message}`);
+      const detail = error.cause ? ` (${error.cause.message || error.cause})` : '';
+      throw new AppError(400, `Google login failed: ${error.message}${detail}`);
     }
   }
 

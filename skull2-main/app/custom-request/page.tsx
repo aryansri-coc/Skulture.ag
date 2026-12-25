@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
 import { Navbar } from '@/components/layout/Navbar'
+import { CustomCreation3D } from '@/components/custom-request/CustomCreation3D'
 import { Footer } from '@/components/layout/Footer'
 import { FileUploadDropzone } from '@/components/custom-requests/FileUploadDropzone'
 import { CustomRequestSchema } from '@/lib/validators'
@@ -163,13 +164,8 @@ export default function CustomRequestPage() {
               </p>
             </div>
             <div className="md:col-span-4 flex justify-center md:justify-end">
-              <div className="relative group p-2 bg-neutral-900/40 border border-neutral-800/80 rounded-3xl backdrop-blur-md shadow-2xl overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-purple-500/10 opacity-0 group-hover:opacity-100 smooth-transition" />
-                <img
-                  src="/custom-request-hero.jpg"
-                  alt="Create Your Custom Project"
-                  className="max-h-40 md:max-h-48 object-contain rounded-2xl relative z-10"
-                />
+              <div className="w-full max-w-[320px] relative bg-neutral-900/40 border border-neutral-800/80 rounded-2xl backdrop-blur-md shadow-2xl overflow-hidden">
+                <CustomCreation3D />
               </div>
             </div>
           </div>
@@ -290,7 +286,7 @@ export default function CustomRequestPage() {
                       </div>
                       <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
                         <motion.div
-                          className="h-full bg-gradient-to-r from-primary via-teal-400 to-purple-500"
+                          className="h-full bg-[#E53935]"
                           initial={{ width: 0 }}
                           animate={{ width: `${uploadProgress}%` }}
                           transition={{ duration: 0.2 }}
@@ -378,7 +374,7 @@ export default function CustomRequestPage() {
                   <motion.button
                     type="submit"
                     disabled={isSubmitting || files.length === 0 || !isValid}
-                    className="w-full py-4 bg-gradient-to-r from-primary to-purple-600 hover:from-primary/95 hover:to-purple-550 text-white font-bold rounded-2xl disabled:opacity-40 disabled:cursor-not-allowed transition-all text-sm uppercase tracking-wider cursor-pointer shadow-[0_4px_20px_rgba(20,184,166,0.25)]"
+                    className="w-full py-3.5 bg-white hover:bg-neutral-200 text-black font-bold rounded-xl disabled:opacity-40 disabled:cursor-not-allowed transition-all text-xs uppercase tracking-widest cursor-pointer shadow-sm"
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.99 }}
                   >

@@ -586,10 +586,10 @@ export default function AdminProducts() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40 text-xs">
-                {paginatedProducts.map((product: any) => {
+                {paginatedProducts.map((product: any, idx: number) => {
                   const primaryImg = product.images?.find((img: any) => img.isPrimary)?.url || product.image || '/placeholder.jpg'
                   return (
-                    <tr key={product.id} className="hover:bg-secondary/25 smooth-transition">
+                    <tr key={product.id || `product-${idx}`} className="hover:bg-secondary/25 smooth-transition">
                       <td className="px-6 py-4">
                         <div className="w-10 h-10 border border-border overflow-hidden bg-secondary">
                           <img 
@@ -729,7 +729,7 @@ export default function AdminProducts() {
       {/* Add / Edit Modal */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div key="add-edit-product-modal" className="fixed inset-0 z-50 flex items-center justify-center px-4">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -1463,10 +1463,12 @@ export default function AdminProducts() {
             </motion.div>
           </div>
         )}
+      </AnimatePresence>
 
-        {/* CSV Bulk Import Modal */}
+      {/* CSV Bulk Import Modal */}
+      <AnimatePresence>
         {isBulkModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <div key="bulk-import-product-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1570,38 +1572,40 @@ export default function AdminProducts() {
             </motion.div>
           </div>
         )}
-
-        <ProductTemplateEditor
-          isOpen={isTemplateEditorOpen}
-          onClose={() => setIsTemplateEditorOpen(false)}
-          onSave={(imgUrl) => {
-            setFormData(prev => ({
-              ...prev,
-              images: [...prev.images, imgUrl]
-            }))
-          }}
-          defaultName={formData.name}
-          defaultDescription={formData.description}
-          defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
-        />
-
-        <ProductTemplateEditor
-          isOpen={variantTemplateIdx !== null}
-          onClose={() => setVariantTemplateIdx(null)}
-          onSave={(imgUrl) => {
-            if (variantTemplateIdx === null) return
-            setFormData(prev => {
-              const updated = [...prev.variants]
-              updated[variantTemplateIdx].images = [...(updated[variantTemplateIdx].images || []), imgUrl]
-              return { ...prev, variants: updated }
-            })
-            setVariantTemplateIdx(null)
-          }}
-          defaultName={variantTemplateIdx !== null ? `${formData.name} - ${formData.variants[variantTemplateIdx]?.name || ''}` : ''}
-          defaultDescription={formData.description}
-          defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
-        />
       </AnimatePresence>
+
+      <ProductTemplateEditor
+        key="main-product-template-editor"
+        isOpen={isTemplateEditorOpen}
+        onClose={() => setIsTemplateEditorOpen(false)}
+        onSave={(imgUrl) => {
+          setFormData(prev => ({
+            ...prev,
+            images: [...prev.images, imgUrl]
+          }))
+        }}
+        defaultName={formData.name}
+        defaultDescription={formData.description}
+        defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
+      />
+
+      <ProductTemplateEditor
+        key="variant-product-template-editor"
+        isOpen={variantTemplateIdx !== null}
+        onClose={() => setVariantTemplateIdx(null)}
+        onSave={(imgUrl) => {
+          if (variantTemplateIdx === null) return
+          setFormData(prev => {
+            const updated = [...prev.variants]
+            updated[variantTemplateIdx].images = [...(updated[variantTemplateIdx].images || []), imgUrl]
+            return { ...prev, variants: updated }
+          })
+          setVariantTemplateIdx(null)
+        }}
+        defaultName={variantTemplateIdx !== null ? `${formData.name} - ${formData.variants[variantTemplateIdx]?.name || ''}` : ''}
+        defaultDescription={formData.description}
+        defaultMaterial={formData.specifications.find(s => s.key.toLowerCase() === 'material')?.value || ''}
+      />
     </AdminLayout>
   )
 }

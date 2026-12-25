@@ -14,11 +14,8 @@ export function NewArrivalsSection() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const { formatPrice } = useSettings()
 
-  // Fetch latest products from database
-  const { data: serverProducts = [] } = useProducts({
-    limit: 10,
-    sort: 'created_desc',
-  })
+  // Use consolidated cached products from TanStack Query
+  const { data: serverProducts = [] } = useProducts({ limit: 100 })
 
   const products: ExtendedProduct[] = serverProducts.length > 0
     ? sanitizeProducts(serverProducts).filter((p) => p.isActive && p.image && !p.image.includes('placeholder.jpg'))

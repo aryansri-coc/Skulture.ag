@@ -787,7 +787,7 @@ export default function AdminEvents() {
       {/* Events Modal (original modal logic preserved) */}
       <AnimatePresence>
         {isModalOpen && (
-          <div className="fixed inset-0 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div key="event-modal" className="fixed inset-0 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 z-50">
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}

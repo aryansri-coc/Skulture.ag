@@ -142,7 +142,7 @@ export default function AdminInquiries() {
       {/* View Details / Chat Modal */}
       <AnimatePresence>
         {selectedInq && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div key="inquiry-modal" className="fixed inset-0 z-50 flex items-center justify-center px-4">
             <motion.div 
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

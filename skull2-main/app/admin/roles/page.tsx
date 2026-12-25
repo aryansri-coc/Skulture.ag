@@ -499,7 +499,7 @@ export default function AdminRoles() {
         {/* Modal: Create/Edit Role */}
         <AnimatePresence>
           {isRoleModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div key="role-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4">
               {/* Backdrop */}
               <motion.div 
                 initial={{ opacity: 0 }}
@@ -618,7 +618,7 @@ export default function AdminRoles() {
         {/* Modal: Add Staff User */}
         <AnimatePresence>
           {isUserModalOpen && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div key="user-modal" className="fixed inset-0 z-50 flex items-center justify-center p-4">
               {/* Backdrop */}
               <motion.div 
                 initial={{ opacity: 0 }}

@@ -1,28 +1,47 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useMemo } from 'react'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { Star } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useRouter } from 'next/navigation'
 import { sanitizeProducts, mockProducts } from '@/lib/mockProducts'
+import { useProducts } from '@/hooks/useProducts'
+
+const shuffleArray = (array: any[]) => {
+  const arr = [...array]
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
 
 export const HeroSection = () => {
   const router = useRouter()
+  const { data: serverProducts } = useProducts({ limit: 100 })
   const [stats, setStats] = useState({ rating: 4.9, reviewsCount: 100 })
-  const [products, setProducts] = useState<any[]>(mockProducts)
   const [announcement, setAnnouncement] = useState<string | null>(null)
   const isDraggingRef = useRef(false)
 
-  const shuffleArray = (array: any[]) => {
-    const arr = [...array]
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]]
+  // Memoize products to eliminate infinite re-render loops
+  const products = useMemo(() => {
+    if (serverProducts && serverProducts.length > 0) {
+      const sanitized = sanitizeProducts(serverProducts)
+      const withImages = sanitized.filter(p => 
+        p.image && 
+        !p.image.includes('placeholder.jpg') && 
+        p.isActive
+      )
+      if (withImages.length > 0) {
+        return shuffleArray(withImages)
+      } else {
+        return shuffleArray(sanitized)
+      }
     }
-    return arr
-  }
+    return mockProducts
+  }, [serverProducts])
 
   useEffect(() => {
     // Fetch global review stats
@@ -48,30 +67,6 @@ export const HeroSection = () => {
       })
       .catch(err => console.error('Error fetching announcement settings:', err))
 
-    // Fetch active products
-    api.get('/products')
-      .then(res => {
-        if (res.data?.success && res.data?.data && res.data.data.length > 0) {
-          const sanitized = sanitizeProducts(res.data.data)
-          // Filter for products that have a valid image and are active
-          const withImages = sanitized.filter(p => 
-            p.image && 
-            !p.image.includes('placeholder.jpg') && 
-            p.isActive
-          )
-          if (withImages.length > 0) {
-            setProducts(shuffleArray(withImages))
-          } else {
-            setProducts(shuffleArray(sanitized))
-          }
-        } else {
-          setProducts(shuffleArray(mockProducts))
-        }
-      })
-      .catch(err => {
-        console.error('Error fetching hero products, falling back to mock products:', err)
-        setProducts(shuffleArray(mockProducts))
-      })
   }, [])
 
   const getCadName = (name: string) => {

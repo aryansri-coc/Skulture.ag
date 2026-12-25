@@ -396,7 +396,7 @@ export const Navbar = () => {
 
   return ( <>
     <nav className="sticky top-0 z-50 bg-background/85 backdrop-blur-xl border-b border-border premium-shadow smooth-transition">
-      <div className="container mx-auto px-4 md:px-6 py-4">
+      <div className="container mx-auto px-4 md:px-6 py-2.5 sm:py-3">
         <div className="flex items-center justify-between">
           <button
                onClick={() => setIsSidebarOpen(true)}
@@ -505,7 +505,7 @@ export const Navbar = () => {
                         .filter((cat: any) => cat.slug !== 'custom-orders')
                         .map((cat: any) => (
                           <button
-                            key={cat.id}
+                            key={cat.id || cat.slug || cat.name}
                             type="button"
                             onClick={() => setSelectedFilterCategory(selectedFilterCategory === cat.slug ? '' : cat.slug)}
                             className={`px-3 py-2 rounded-xl text-xs font-bold uppercase tracking-wide border text-center transition-all cursor-pointer truncate ${
@@ -963,7 +963,7 @@ export const Navbar = () => {
                       .filter((cat: any) => cat.slug !== 'custom-orders')
                       .map((cat: any) => (
                         <button
-                          key={cat.id}
+                          key={cat.id || cat.slug || cat.name}
                           type="button"
                           onClick={() => setSelectedFilterCategory(selectedFilterCategory === cat.slug ? '' : cat.slug)}
                           className={`px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wide border text-center transition-all cursor-pointer truncate ${
@@ -1035,8 +1035,6 @@ export const Navbar = () => {
         </div>
       </div>
     </nav>
-    {/* Non-sticky spacer on mobile to offset the absolute search bar when at the top */}
-    <div className="md:hidden h-[72px] w-full bg-transparent pointer-events-none" />
     <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
   </> )
 }

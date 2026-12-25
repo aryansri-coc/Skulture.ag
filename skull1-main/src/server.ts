@@ -1,6 +1,13 @@
+import dns from 'node:dns';
+
+// Ensure Node.js resolves IPv4 first for external fetch/API requests (Google OAuth, Resend, Razorpay)
+if (dns.setDefaultResultOrder) {
+  dns.setDefaultResultOrder('ipv4first');
+}
+
 import app from './app';
 import { env } from './config/env';
-// Reload trigger
+// Database connection trigger
 import { prisma } from './config/database';
 import logger from './utils/logger';
 

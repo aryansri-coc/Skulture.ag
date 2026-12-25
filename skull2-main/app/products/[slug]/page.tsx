@@ -150,15 +150,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
       ? sanitizedProduct.images
       : [sanitizedProduct?.image || '/placeholder.jpg']);
 
+  // Reset to primary image when variant or product changes
   useEffect(() => {
-    if (displayImages.length <= 1) return;
-
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % displayImages.length);
-    }, 4000); // auto slide every 4 seconds
-
-    return () => clearInterval(interval);
-  }, [displayImages]);
+    setCurrentImageIndex(0);
+  }, [selectedVariant, sanitizedProduct?.id]);
 
   // Support Modal States
   const [isSupportModalOpen, setIsSupportModalOpen] = useState(false)
@@ -413,15 +408,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     return (
       <main className="min-h-screen bg-background text-primary-text transition-colors duration-300">
         <Navbar />
-        <div className="pt-32 pb-12 container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-            <div className="aspect-square bg-secondary rounded-lg animate-pulse" />
-            <div className="space-y-4">
-              <div className="h-8 bg-secondary rounded animate-pulse w-3/4" />
-              <div className="h-6 bg-secondary rounded animate-pulse w-1/2" />
-              <div className="space-y-2 mt-6">
+        <div className="pt-4 sm:pt-6 pb-8 container mx-auto px-4 md:px-6 max-w-7xl">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+            <div className="lg:col-span-5 max-w-[460px] w-full mx-auto aspect-square bg-secondary rounded-xl animate-pulse" />
+            <div className="lg:col-span-7 space-y-3">
+              <div className="h-7 bg-secondary rounded animate-pulse w-3/4" />
+              <div className="h-5 bg-secondary rounded animate-pulse w-1/4" />
+              <div className="space-y-2 mt-4">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-4 bg-secondary rounded animate-pulse" />
+                  <div key={i} className="h-3.5 bg-secondary rounded animate-pulse" />
                 ))}
               </div>
             </div>
@@ -435,9 +430,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
     return (
       <main className="min-h-screen bg-background text-primary-text transition-colors duration-300">
         <Navbar />
-        <div className="pt-32 pb-12 container mx-auto px-4 md:px-6 text-center">
-          <p className="text-destructive">Product not found</p>
-          <Link href="/products" className="text-primary-text hover:text-primary mt-4 inline-block">
+        <div className="pt-16 pb-12 container mx-auto px-4 md:px-6 text-center">
+          <p className="text-destructive font-semibold">Product not found</p>
+          <Link href="/products" className="text-primary-text hover:text-primary mt-4 inline-block text-sm">
             Back to Products
           </Link>
         </div>
@@ -450,18 +445,18 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
       <Navbar />
 
       {/* Product Detail */}
-      <div className="pt-32 pb-12 md:pb-16">
-        <div className="container mx-auto px-4 md:px-6">
+      <div className="pt-4 sm:pt-6 pb-6 lg:pb-8">
+        <div className="container mx-auto px-4 md:px-6 max-w-7xl">
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-2 gap-12"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6 }}
           >
-            {/* Image Slider */}
-            <div className="space-y-4">
+            {/* Left: Product Image Display */}
+            <div className="lg:col-span-5 w-full max-w-[460px] xl:max-w-[480px] mx-auto">
               <div
-                className="relative aspect-square rounded-lg overflow-hidden bg-secondary border border-border group"
+                className="relative aspect-square rounded-xl overflow-hidden bg-secondary border border-border group shadow-sm flex items-center justify-center"
               >
                 <AnimatePresence mode="wait">
                   <motion.img
@@ -472,7 +467,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.25 }}
                   />
                 </AnimatePresence>
 
@@ -486,32 +481,33 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                           (prev) => (prev - 1 + displayImages.length) % displayImages.length
                         )
                       }
-                      className="absolute left-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-primary text-white opacity-0 group-hover:opacity-100 smooth-transition cursor-pointer"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-primary text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     >
-                      <ChevronLeft className="w-5 h-5" />
+                      <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       type="button"
                       onClick={() =>
                         setCurrentImageIndex((prev) => (prev + 1) % displayImages.length)
                       }
-                      className="absolute right-4 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/50 hover:bg-primary text-white opacity-0 group-hover:opacity-100 smooth-transition cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/60 hover:bg-primary text-white opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     >
-                      <ChevronRight className="w-5 h-5" />
+                      <ChevronRight className="w-4 h-4" />
                     </button>
                   </>
                 )}
 
                 {/* Dot Indicators */}
                 {displayImages.length > 1 && (
-                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
                     {displayImages.map((_: any, idx: number) => (
                       <button
                         key={idx}
                         type="button"
                         onClick={() => setCurrentImageIndex(idx)}
-                        className={`w-2 h-2 rounded-full smooth-transition ${idx === currentImageIndex ? 'bg-primary w-4' : 'bg-white/40 hover:bg-white/70'
-                          }`}
+                        className={`h-1.5 rounded-full transition-all ${
+                          idx === currentImageIndex ? 'bg-primary w-4' : 'bg-white/40 hover:bg-white/70 w-1.5'
+                        }`}
                       />
                     ))}
                   </div>
@@ -520,14 +516,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
               {/* Thumbnails list */}
               {displayImages.length > 1 && (
-                <div className="flex gap-2.5 overflow-x-auto pb-1">
+                <div className="flex gap-2 overflow-x-auto pt-2 pb-1">
                   {displayImages.map((url: string, idx: number) => (
                     <button
                       key={idx}
                       type="button"
                       onClick={() => setCurrentImageIndex(idx)}
-                      className={`relative w-20 aspect-square rounded overflow-hidden border smooth-transition bg-secondary flex-shrink-0 ${idx === currentImageIndex ? 'border-primary shadow-md' : 'border-border opacity-70 hover:opacity-100'
-                        }`}
+                      className={`relative w-14 h-14 rounded-lg overflow-hidden border transition-all bg-secondary shrink-0 ${
+                        idx === currentImageIndex ? 'border-primary ring-1 ring-primary' : 'border-border opacity-70 hover:opacity-100'
+                      }`}
                     >
                       <img src={url} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
                     </button>
@@ -536,74 +533,80 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               )}
             </div>
 
-            {/* Details */}
-            <div className="flex flex-col justify-between">
+            {/* Right: Product Details */}
+            <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
                 {/* Breadcrumb */}
-                <Link href="/products" className="text-secondary-text hover:text-primary text-sm smooth-transition">
+                <Link
+                  href="/products"
+                  className="text-xs text-muted-text hover:text-primary transition-colors inline-flex items-center gap-1 mb-1"
+                >
                   ← Products
                 </Link>
 
                 {/* Title & Wishlist */}
-                <div className="flex items-center justify-between gap-4 mt-4 mb-2">
-                  <h1 className="heading-2 text-primary-text">{sanitizedProduct.name}</h1>
-                  <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center justify-between gap-3 mb-1.5">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-primary-text leading-tight">
+                    {sanitizedProduct.name}
+                  </h1>
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={handleShare}
-                      className="p-2.5 border border-border text-primary-text rounded-full hover:bg-secondary smooth-transition cursor-pointer flex items-center justify-center"
+                      className="p-2 border border-border text-primary-text rounded-full hover:bg-secondary transition-colors cursor-pointer flex items-center justify-center"
                       title="Share Product"
                     >
-                      <Share2 className="w-5 h-5 text-secondary-text" />
+                      <Share2 className="w-4 h-4 text-secondary-text" />
                     </button>
                     <button
                       type="button"
                       onClick={toggleWishlist}
-                      className="p-2.5 border border-border text-primary-text rounded-full hover:bg-secondary smooth-transition cursor-pointer flex items-center justify-center"
+                      className="p-2 border border-border text-primary-text rounded-full hover:bg-secondary transition-colors cursor-pointer flex items-center justify-center"
                       title={isInWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
                     >
                       <Heart
-                        className={`w-5 h-5 transition-colors ${isInWishlist ? 'fill-red-500 text-red-500' : 'text-secondary-text'
-                          }`}
+                        className={`w-4 h-4 transition-colors ${
+                          isInWishlist ? 'fill-red-500 text-red-500' : 'text-secondary-text'
+                        }`}
                       />
                     </button>
                   </div>
                 </div>
 
-                {/* Rating below title */}
-                {sanitizedProduct.reviewsCount > 0 && (
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="flex text-primary">
-                      {[...Array(5)].map((_, i) => (
-                        <Star
-                          key={i}
-                          className={`w-4 h-4 ${i < Math.floor(sanitizedProduct.rating)
-                            ? 'fill-primary text-primary'
-                            : 'text-white/10'
-                            }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-sm text-secondary-text font-medium">
-                      {sanitizedProduct.rating} / 5 ({sanitizedProduct.reviewsCount} {sanitizedProduct.reviewsCount === 1 ? 'review' : 'reviews'})
-                    </span>
-                  </div>
-                )}
-
-                {/* Category */}
-                <div className="flex items-center gap-2 mb-6">
-                  <span className="text-xs bg-secondary text-primary border border-border px-3 py-1 rounded-full font-semibold">
+                {/* Category & Rating */}
+                <div className="flex items-center gap-2.5 mb-2.5">
+                  <span className="text-[11px] font-semibold text-primary bg-secondary/80 border border-border/80 px-2.5 py-0.5 rounded-full">
                     {sanitizedProduct.category}
                   </span>
+
+                  {sanitizedProduct.reviewsCount > 0 && (
+                    <div className="flex items-center gap-1.5">
+                      <div className="flex text-primary">
+                        {[...Array(5)].map((_, i) => (
+                          <Star
+                            key={i}
+                            className={`w-3.5 h-3.5 ${
+                              i < Math.floor(sanitizedProduct.rating)
+                                ? 'fill-primary text-primary'
+                                : 'text-white/10'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-xs text-secondary-text font-medium">
+                        {sanitizedProduct.rating} / 5 ({sanitizedProduct.reviewsCount})
+                      </span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Variant Selector */}
                 {sanitizedProduct.variants && sanitizedProduct.variants.length > 0 && (
-                  <div className="mb-6 space-y-2">
+                  <div className="mb-2.5 space-y-1">
                     <span className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">
                       Select Option
                     </span>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                       {sanitizedProduct.variants.map((v: any) => {
                         const isSelected = selectedVariant?.id === v.id;
                         return (
@@ -614,10 +617,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                               setSelectedVariant(v);
                               setCurrentImageIndex(0);
                             }}
-                            className={`px-4 py-2 border text-xs font-semibold rounded-lg smooth-transition cursor-pointer ${isSelected
-                              ? 'bg-primary text-white border-primary shadow-sm font-bold'
-                              : 'border-border bg-secondary/35 text-secondary-text hover:border-primary/50 hover:text-primary-text'
-                              }`}
+                            className={`px-3 py-1.5 border text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                              isSelected
+                                ? 'bg-primary text-white border-primary shadow-sm font-bold'
+                                : 'border-border bg-secondary/35 text-secondary-text hover:border-primary/50 hover:text-primary-text'
+                            }`}
                           >
                             {v.name}
                           </button>
@@ -628,16 +632,16 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 )}
 
                 {/* Description */}
-                <div className="text-secondary-text leading-relaxed mb-8">
-                  {sanitizedProduct.description.length > 250 ? (
+                <div className="text-xs sm:text-[13px] text-secondary-text leading-relaxed mb-3">
+                  {sanitizedProduct.description.length > 220 ? (
                     <p className="whitespace-pre-line">
                       {isDescExpanded
                         ? sanitizedProduct.description
-                        : `${sanitizedProduct.description.slice(0, 250)}...`}
+                        : `${sanitizedProduct.description.slice(0, 220)}...`}
                       <button
                         type="button"
                         onClick={() => setIsDescExpanded(!isDescExpanded)}
-                        className="text-primary hover:underline font-bold ml-2 focus:outline-none inline-block cursor-pointer"
+                        className="text-primary hover:underline font-bold ml-1.5 focus:outline-none inline-block cursor-pointer text-xs"
                       >
                         {isDescExpanded ? 'Read Less' : 'Read More'}
                       </button>
@@ -649,11 +653,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
                 {/* Specifications */}
                 {sanitizedProduct.specifications && Object.keys(sanitizedProduct.specifications).length > 0 && (
-                  <div className="mb-8">
-                    <h3 className="font-semibold text-primary-text mb-4">Specifications</h3>
-                    <div className="space-y-3">
+                  <div className="mb-3">
+                    <h3 className="text-xs sm:text-sm font-semibold text-primary-text mb-1.5">Specifications</h3>
+                    <div className="space-y-1 text-xs">
                       {Object.entries(sanitizedProduct.specifications).map(([key, value]) => (
-                        <div key={key} className="flex justify-between border-b border-border pb-2">
+                        <div key={key} className="flex justify-between border-b border-border/50 pb-1">
                           <span className="text-secondary-text capitalize">{key}</span>
                           <span className="text-primary-text font-medium">{value}</span>
                         </div>
@@ -663,35 +667,35 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                 )}
               </div>
 
-              {/* Pincode Checker & Quantity Section */}
-              <div className="flex flex-col sm:flex-row gap-8 sm:gap-16 mb-6 border-t border-border/60 pt-6 items-start">
+              {/* Delivery Availability & Quantity */}
+              <div className="flex flex-col sm:flex-row gap-4 sm:gap-8 mb-3.5 border-t border-border/50 pt-2.5 items-start">
                 {/* Pincode Checker */}
-                <div className="space-y-2 w-full sm:w-auto">
+                <div className="space-y-1 w-full sm:w-auto flex-1">
                   <span className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">
                     Delivery Availability
                   </span>
-                  <div className="flex gap-2 max-w-sm">
+                  <div className="flex gap-1.5 max-w-xs">
                     <input
                       type="text"
                       placeholder="Enter 6-digit Pincode"
                       value={pincode}
                       onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      className="flex-1 px-3 py-2 bg-secondary border border-border text-xs text-primary-text focus:outline-none focus:border-primary/55 rounded-lg"
+                      className="flex-1 px-2.5 py-1.5 bg-secondary border border-border text-xs text-primary-text focus:outline-none focus:border-primary/55 rounded-lg"
                     />
                     <button
                       type="button"
                       onClick={() => handleCheckPincode(pincode)}
                       disabled={checkingPincode || pincode.length !== 6}
-                      className="px-4 py-2 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/95 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
+                      className="px-3.5 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary/95 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
                     >
                       {checkingPincode ? 'Checking...' : 'Check'}
                     </button>
                   </div>
                   {pincodeResult && (
-                    <div className="mt-2 text-xs max-w-sm">
+                    <div className="mt-1.5 text-xs max-w-xs">
                       {pincodeResult.success ? (
-                        <div className="p-3 bg-green-500/10 border border-green-500/20 rounded-lg text-green-400 space-y-1">
-                          <p className="font-bold flex items-center gap-1.5">
+                        <div className="p-2 bg-green-500/10 border border-green-500/20 rounded-lg text-green-400 space-y-0.5 text-[11px]">
+                          <p className="font-bold flex items-center gap-1">
                             <span>✓ Deliverable</span>
                           </p>
                           <p className="text-secondary-text">
@@ -702,7 +706,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                           </p>
                         </div>
                       ) : (
-                        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400">
+                        <div className="p-2 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-[11px]">
                           <p className="font-bold">✗ Not Deliverable</p>
                           <p className="text-secondary-text mt-0.5">{pincodeResult.error}</p>
                         </div>
@@ -713,19 +717,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
 
                 {/* Quantity */}
                 {(selectedVariant ? (selectedVariant.stock ?? 0) : (sanitizedProduct.stock ?? 0)) > 0 && (
-                  <div className="space-y-2 w-full sm:w-auto">
+                  <div className="space-y-1 w-full sm:w-auto shrink-0">
                     <span className="block text-[10px] font-bold text-secondary-text uppercase tracking-wider">
                       Quantity
                     </span>
-                    <div className="flex items-center border border-border rounded-lg bg-secondary/35 w-max">
+                    <div className="flex items-center border border-border rounded-lg bg-secondary/35 h-8">
                       <button
                         type="button"
                         onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                        className="px-3 py-2 text-secondary-text hover:text-primary smooth-transition"
+                        className="px-2.5 py-1 text-secondary-text hover:text-primary transition-colors text-xs"
                       >
                         −
                       </button>
-                      <span className="px-6 py-2 text-primary-text border-l border-r border-border text-xs">
+                      <span className="px-4 py-1 text-primary-text border-l border-r border-border text-xs font-semibold">
                         {quantity}
                       </span>
                       <button
@@ -738,7 +742,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                             )
                           )
                         }
-                        className="px-3 py-2 text-secondary-text hover:text-primary smooth-transition"
+                        className="px-2.5 py-1 text-secondary-text hover:text-primary transition-colors text-xs"
                       >
                         +
                       </button>
@@ -748,17 +752,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
               </div>
 
               {/* Purchase Section */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 items-center border-t border-border/60">
-                {/* Left Side: Pricing */}
-                <div className="space-y-4">
-                  <div className="flex flex-col gap-1">
+              <div className="pt-2.5 border-t border-border/50">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  {/* Left Side: Pricing */}
+                  <div>
                     <div className="flex items-baseline gap-2">
                       {sanitizedProduct.eventPromo ? (
                         <>
-                          <span className="text-4xl font-bold text-primary">
+                          <span className="text-2xl sm:text-3xl font-extrabold text-primary">
                             {formatPrice(currentFinalPrice)}
                           </span>
-                          <span className="text-xl text-muted-text line-through font-semibold">
+                          <span className="text-sm sm:text-base text-muted-text line-through font-semibold">
                             {formatPrice(
                               sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice
                                 ? sanitizedProduct.compareAtPrice
@@ -768,80 +772,83 @@ export default function ProductDetailPage({ params }: { params: Promise<{ slug: 
                         </>
                       ) : sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice ? (
                         <>
-                          <span className="text-4xl font-bold text-primary-text">
+                          <span className="text-2xl sm:text-3xl font-extrabold text-primary-text">
                             {formatPrice(currentOriginalPrice)}
                           </span>
-                          <span className="text-xl text-muted-text line-through font-semibold">
+                          <span className="text-sm sm:text-base text-muted-text line-through font-semibold">
                             {formatPrice(sanitizedProduct.compareAtPrice)}
                           </span>
                         </>
                       ) : (
-                        <span className="text-4xl font-bold text-primary-text">
+                        <span className="text-2xl sm:text-3xl font-extrabold text-primary-text">
                           {formatPrice(currentOriginalPrice)}
                         </span>
                       )}
-                      <span className="text-secondary-text text-sm">per unit</span>
+                      <span className="text-secondary-text text-xs">per unit</span>
                     </div>
-                    {sanitizedProduct.eventPromo ? (
-                      <span className="text-xs bg-green-500/10 text-green-500 border border-green-500/20 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider w-max mt-1">
+
+                    <div className="flex items-center gap-2 mt-1">
+                      {sanitizedProduct.eventPromo ? (
+                        <span className="text-[10px] bg-green-500/10 text-green-500 border border-green-500/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                          {(() => {
+                            const comparePrice = sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice
+                              ? sanitizedProduct.compareAtPrice
+                              : currentOriginalPrice;
+                            const discountPct = Math.round(((comparePrice - currentFinalPrice) / comparePrice) * 100);
+                            return `${discountPct}% OFF`;
+                          })()}
+                        </span>
+                      ) : sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice ? (
+                        <span className="text-[10px] bg-green-500/10 text-green-500 border border-green-500/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider">
+                          ↓{Math.round(((sanitizedProduct.compareAtPrice - currentOriginalPrice) / sanitizedProduct.compareAtPrice) * 100)}% OFF
+                        </span>
+                      ) : null}
+
+                      {sanitizedProduct.bestSellerOrder && sanitizedProduct.bestSellerOrder > 0 ? (
+                        <span className="text-[10px] bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2 py-0.5 rounded font-bold uppercase tracking-wider flex items-center gap-1">
+                          🔥 #{sanitizedProduct.bestSellerOrder} Best Seller
+                        </span>
+                      ) : null}
+
+                      <span className="text-xs">
                         {(() => {
-                          const comparePrice = sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice
-                            ? sanitizedProduct.compareAtPrice
-                            : currentOriginalPrice;
-                          const discountPct = Math.round(((comparePrice - currentFinalPrice) / comparePrice) * 100);
-                          return `${discountPct}% OFF — UNDER ${sanitizedProduct.eventPromo.eventTitle}`;
+                          const stock = selectedVariant ? (selectedVariant.stock ?? 0) : (sanitizedProduct.stock ?? 0);
+                          if (stock <= 0) return <span className="text-red-500 font-semibold">Out of Stock</span>;
+                          if (stock < 5) return <span className="text-orange-500 font-semibold">Few left!</span>;
+                          return <span className="text-green-500 font-semibold">In Stock</span>;
                         })()}
                       </span>
-                    ) : sanitizedProduct.compareAtPrice && sanitizedProduct.compareAtPrice > currentOriginalPrice ? (
-                      <span className="text-xs bg-green-500/10 text-green-500 border border-green-500/20 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider w-max mt-1">
-                        ↓{Math.round(((sanitizedProduct.compareAtPrice - currentOriginalPrice) / sanitizedProduct.compareAtPrice) * 100)}% OFF
-                      </span>
-                    ) : null}
-                    {sanitizedProduct.bestSellerOrder && sanitizedProduct.bestSellerOrder > 0 ? (
-                      <span className="text-xs bg-amber-500/10 text-amber-500 border border-amber-500/20 px-2.5 py-1 rounded-md font-bold uppercase tracking-wider w-max mt-1.5 flex items-center gap-1.5 shadow-sm">
-                        🔥 #{sanitizedProduct.bestSellerOrder} Best Seller
-                      </span>
-                    ) : null}
+                    </div>
                   </div>
 
-                  {/* Stock Info */}
-                  <div className="text-sm">
-                    {(() => {
-                      const stock = selectedVariant ? (selectedVariant.stock ?? 0) : (sanitizedProduct.stock ?? 0);
-                      if (stock <= 0) {
-                        return <span className="text-red-500 font-semibold">Out of Stock</span>;
-                      }
-                      if (stock < 5) {
-                        return <span className="text-orange-500 font-semibold">Few stock left!!</span>;
-                      }
-                      return <span className="text-green-500 font-semibold">In Stock</span>;
-                    })()}
+                  {/* Right Side: Action Buttons */}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleAddToCart}
+                      disabled={sanitizedProduct.stock <= 0}
+                      className="px-6 sm:px-8 py-2.5 bg-white text-black font-bold rounded-lg hover:bg-gray-200 disabled:bg-gray-100/50 disabled:text-black/40 disabled:cursor-not-allowed transition-all cursor-pointer text-xs uppercase tracking-wider shrink-0"
+                    >
+                      {sanitizedProduct.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
+                    </button>
+                    <button
+                      onClick={handleBuyNow}
+                      disabled={sanitizedProduct.stock <= 0}
+                      className="px-4 sm:px-6 py-2.5 border border-border text-primary-text font-bold rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer text-xs uppercase tracking-wider shrink-0"
+                    >
+                      Buy Now
+                    </button>
                   </div>
                 </div>
 
-                {/* Right Side: Stacked Add to Cart and Buy Now Buttons */}
-                <div className="flex flex-col gap-3">
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={sanitizedProduct.stock <= 0}
-                    className="w-full px-6 py-3.5 bg-white text-black font-semibold rounded-lg hover:bg-gray-100 disabled:bg-gray-100/50 disabled:text-black/40 disabled:cursor-not-allowed smooth-transition cursor-pointer text-center text-xs sm:text-sm uppercase tracking-wider font-bold"
-                  >
-                    {sanitizedProduct.stock <= 0 ? 'Out of Stock' : 'Add to Cart'}
-                  </button>
-                  <button
-                    onClick={handleBuyNow}
-                    disabled={sanitizedProduct.stock <= 0}
-                    className="w-full px-6 py-3.5 border border-border text-primary-text font-semibold rounded-lg hover:bg-secondary disabled:opacity-50 disabled:cursor-not-allowed smooth-transition cursor-pointer text-center text-xs sm:text-sm uppercase tracking-wider font-bold"
-                  >
-                    Buy Now
-                  </button>
+                {/* Subtle Support Link */}
+                <div className="mt-2 text-right">
                   <button
                     type="button"
                     onClick={() => setIsSupportModalOpen(true)}
-                    className="w-full px-6 py-3.5 border border-border/80 text-secondary-text hover:text-primary-text font-semibold rounded-lg hover:bg-secondary/60 smooth-transition cursor-pointer text-center text-xs sm:text-sm uppercase tracking-wider font-bold mt-1.5 flex items-center justify-center gap-2"
+                    className="text-[11px] text-muted-text hover:text-primary transition-colors inline-flex items-center gap-1 cursor-pointer"
                   >
-                    <MessageSquare className="w-4 h-4" />
-                    <span>Support for Product</span>
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Have questions about this product? Contact Support</span>
                   </button>
                 </div>
               </div>
