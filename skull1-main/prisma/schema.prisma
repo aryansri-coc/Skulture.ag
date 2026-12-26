@@ -93,6 +93,10 @@ model Product {
   tags           Tag[]          @relation("ProductToTag")
   inquiries      Inquiry[]
   events         Event[]        @relation("EventToProduct")
+
+  @@index([isActive, categoryId])
+  @@index([isActive, isFeatured])
+  @@index([createdAt])
 }
 
 model ProductImage {

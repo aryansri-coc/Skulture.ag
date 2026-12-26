@@ -2,8 +2,13 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { ArrowRight, ShieldCheck, Check, HelpCircle } from 'lucide-react'
-import { CustomOrder3DModel } from './CustomOrder3DModel'
+
+const CustomOrder3DModel = dynamic(
+  () => import('./CustomOrder3DModel').then((mod) => mod.CustomOrder3DModel),
+  { ssr: false }
+)
 
 export const CustomOrderBannerSection = () => {
 

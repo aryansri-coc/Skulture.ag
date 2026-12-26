@@ -13,6 +13,8 @@ import path from 'path';
 
 import { errorHandler } from './middlewares/error.middleware';
 import { apiLimiter } from './middlewares/rateLimit.middleware';
+import { protect } from './middlewares/auth.middleware';
+import { restrictToAdmin } from './middlewares/admin.middleware';
 
 // Import routers
 import authRoutes from './routes/auth.routes';
@@ -40,13 +42,26 @@ const app = express();
 
 app.set('trust proxy', 'loopback');
 
+const allowedOrigins = [
+  env.FRONTEND_URL,
+  'https://skulture.in',
+  'https://www.skulture.in',
+  'http://localhost:3000',
+].filter(Boolean);
+
 // 1. Global Middlewares
 app.use(helmet({
-  contentSecurityPolicy: false // Disable CSP for local testing page resource loads
+  contentSecurityPolicy: env.NODE_ENV === 'production' ? undefined : false,
 }));
 app.use(cors({
-  origin: true,
-  credentials: true
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
 }));
 app.use(morgan('dev'));
 app.use(express.json({
@@ -61,12 +76,23 @@ app.use(express.static(path.join(__dirname, '../public')));
 app.use('/api', apiLimiter);
 
 // 2. Health & Version Endpoints
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-  });
+app.get('/api/health', async (req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.status(200).json({
+      success: true,
+      status: 'healthy',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(503).json({
+      success: false,
+      status: 'unhealthy',
+      database: 'disconnected',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 app.get('/api/version', (req, res) => {
@@ -77,7 +103,7 @@ app.get('/api/version', (req, res) => {
   });
 });
 
-app.get('/api/test-email', async (req, res) => {
+app.get('/api/test-email', protect, restrictToAdmin, async (req, res) => {
   const { Resend } = require('resend');
   const targetEmail = String(req.query.to || 'vajpayee016@gmail.com');
   const fromAddress = String(req.query.from || env.EMAIL_FROM_AUTH);

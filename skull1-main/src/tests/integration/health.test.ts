@@ -8,6 +8,7 @@ describe('GET /api/health', () => {
     expect(response.body).toEqual({
       success: true,
       status: 'healthy',
+      database: 'connected',
       timestamp: expect.any(String),
     });
   });

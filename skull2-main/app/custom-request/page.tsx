@@ -4,8 +4,13 @@ import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { motion } from 'framer-motion'
+import dynamic from 'next/dynamic'
 import { Navbar } from '@/components/layout/Navbar'
-import { CustomCreation3D } from '@/components/custom-request/CustomCreation3D'
+
+const CustomCreation3D = dynamic(
+  () => import('@/components/custom-request/CustomCreation3D').then((mod) => mod.CustomCreation3D),
+  { ssr: false }
+)
 import { Footer } from '@/components/layout/Footer'
 import { FileUploadDropzone } from '@/components/custom-requests/FileUploadDropzone'
 import { CustomRequestSchema } from '@/lib/validators'

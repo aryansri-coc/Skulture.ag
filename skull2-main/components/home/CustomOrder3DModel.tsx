@@ -250,11 +250,13 @@ export default function NeuralProofTree({
     canvas.addEventListener("pointerup", up);
     canvas.addEventListener("pointercancel", up);
 
-    const clock = new THREE.Clock();
+    let lastTime = performance.now();
     let time = 0;
 
     const frame = () => {
-      const dt = Math.min(clock.getDelta(), 0.05);
+      const now = performance.now();
+      const dt = Math.min((now - lastTime) * 0.001, 0.05);
+      lastTime = now;
       time += dt;
       if (!reduced) {
         shared.uTime.value = time;
@@ -271,7 +273,7 @@ export default function NeuralProofTree({
 
     // Render only while on screen
     const io = new IntersectionObserver(([entry]) => {
-      clock.getDelta();
+      lastTime = performance.now();
       renderer.setAnimationLoop(entry.isIntersecting ? frame : null);
     });
     io.observe(el);
